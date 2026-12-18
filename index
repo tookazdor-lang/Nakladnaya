@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Расходные накладные — КазДорЗапчасть</title>
+  <style id="pageSizeStyle">
+    @page { size: A5 landscape; margin: 5mm; }
+  </style>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --radius: 10px;
+      --type-color: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    body[data-type="sklad"]  { --type-color: #1d4ed8; }
+    body[data-type="sklad2"] { --type-color: #7c3aed; }
+    body[data-type="temp"]   { --type-color: #d97706; }
+    body[data-type="return"] { --type-color: #dc2626; }
+
+    /* Верхняя панель */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(255,255,255,0.14);
+      padding: 3px 8px;
+      border-radius: 99px;
+      color: #cbd5e1;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Кнопки */
+    button {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+    .btn-print { background: var(--type-color); color: #fff; }
+    .btn-print:hover { filter: brightness(0.92); }
+    .btn-dark { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.18); }
+    .btn-dark:hover { background: rgba(255,255,255,0.22); }
+    .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { background: #f8fafc; }
+    .btn-del { background: transparent; color: #dc2626; padding: 3px 6px; font-size: 16px; }
+    .btn-del:hover { background: #fee2e2; }
+
+    /* Рабочая сетка */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(440px, 1.08fr) minmax(460px, 1.12fr);
+      gap: 14px;
+      padding: 14px;
+      max-width: 1700px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Переключатель 4 типов накладных */
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 560px) {
+      .type-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .type-tab {
+      justify-content: center;
+      padding: 9px 6px;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      color: #334155;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .type-tab.active[data-type="sklad"]  { background: #eff6ff; border-color: #1d4ed8; color: #1d4ed8; }
+    .type-tab.active[data-type="sklad2"] { background: #f5f3ff; border-color: #7c3aed; color: #6d28d9; }
+    .type-tab.active[data-type="temp"]   { background: #fffbeb; border-color: #d97706; color: #b45309; }
+    .type-tab.active[data-type="return"] { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
+
+    /* Поля ввода */
+    label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--type-color);
+      box-shadow: 0 0 0 2.5px rgba(29, 78, 216, 0.12);
+    }
+    textarea { resize: vertical; min-height: 48px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid-meta { display: grid; grid-template-columns: 105px 136px 1fr; gap: 8px; }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .grid-meta { grid-template-columns: 1fr; }
+    }
+
+    /* Панель настроек «У кого купили» — только для Склад 2 */
+    .sklad2-bar {
+      display: none;
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 7px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sklad2-bar.visible { display: flex; }
+    .sklad2-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5b21b6;
+      cursor: pointer;
+    }
+    .btn-mini-purple {
+      background: #fff;
+      color: #6d28d9;
+      border: 1px solid #c4b5fd;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .btn-mini-purple:hover { background: #ede9fe; }
+
+    /* Кастомный выпадающий список */
+    .combo-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+    .combo-wrap input { padding-right: 28px !important; }
+    .combo-toggle {
+      position: absolute;
+      right: 1px;
+      top: 1px;
+      bottom: 1px;
+      width: 26px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      justify-content: center;
+      border-radius: 0 5px 5px 0;
+      font-size: 11px;
+    }
+    .combo-toggle:hover { background: #f1f5f9; color: #0f172a; }
+    .combo-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 3px);
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+      padding: 3px;
+    }
+    .combo-menu.open { display: block; }
+    .combo-opt {
+      padding: 7px 9px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+      gap: 6px;
+    }
+    .combo-opt:hover { background: #f1f5f9; }
+    .combo-opt.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .combo-check { font-size: 12px; font-weight: 800; }
+    .combo-empty {
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Поиск по прайсу */
+    .search-wrap { position: relative; }
+    .search-input {
+      font-size: 13.5px !important;
+      padding: 9px 11px !important;
+      border: 2px solid #cbd5e1 !important;
+    }
+    .search-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 45;
+      display: none;
+    }
+    .search-results.open { display: block; }
+    .sr-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sr-item:last-child { border-bottom: none; }
+    .sr-item:hover, .sr-item.focused { background: #eff6ff; }
+    .sr-name { font-weight: 600; font-size: 12.5px; }
+    .sr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .sr-right { text-align: right; white-space: nowrap; font-size: 11.5px; }
+    .stock-ok { color: #16a34a; font-weight: 600; }
+    .stock-zero { color: #d97706; font-weight: 600; }
+
+    /* Список позиций в редакторе */
+    .cart-list { margin-top: 8px; }
+    .cart-row {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      margin-bottom: 7px;
+      background: #fafbfc;
+    }
+    .cart-row-top {
+      display: grid;
+      grid-template-columns: 22px 105px 1fr 26px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .cart-row-bot {
+      display: grid;
+      grid-template-columns: 1.15fr 62px 74px 1fr 0.9fr;
+      gap: 6px;
+      align-items: center;
+    }
+    .cart-row-footer {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cart-row-footer.has-bf {
+      border-top-color: #ddd6fe;
+      justify-content: space-between;
+    }
+    .bf-inline {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 7px;
+      align-items: center;
+      flex: 1 1 220px;
+    }
+    .bf-lbl { font-size: 11px; font-weight: 700; color: #6d28d9; white-space: nowrap; }
+    .bf-inline input { border-color: #c4b5fd; background: #fdfcff; }
+    .bf-inline input:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 2.5px rgba(124, 58, 237, 0.14);
+    }
+    .row-sum-badge {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+    .row-sum-badge strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+    }
+    @media (max-width: 600px) {
+      .cart-row-top { grid-template-columns: 22px 1fr 26px; }
+      .cart-row-bot { grid-template-columns: 1fr 1fr; }
+      .bf-inline { grid-template-columns: 1fr; gap: 3px; width: 100%; }
+    }
+    .row-num { font-weight: 700; color: var(--muted); text-align: center; font-size: 12px; }
+    .mini-lbl { font-size: 10px; color: #64748b; display: block; margin-bottom: 1px; }
+    .empty-cart {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .checks-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 12px;
+    }
+    .cart-summary-text {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .cart-summary-text strong { color: var(--text); }
+
+    /* ============ ПРЕВЬЮ ЛИСТА A5 ============ */
+    .preview-panel { position: sticky; top: 58px; }
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sheet-scaler { overflow-x: auto; padding-bottom: 6px; }
+    .rn-sheet {
+      background: #fff;
+      color: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.12);
+      padding: 5.5mm 6.5mm;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rn-sheet.mode-landscape { width: 210mm; min-height: 148mm; }
+    .rn-sheet.mode-portrait  { width: 148mm; min-height: 210mm; }
+
+    /* Шапка накладной */
+    .doc-frame {
+      border: 2px solid #000;
+      margin-bottom: 2.8mm;
+      background: #fff;
+    }
+    .doc-header-band {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 2.2mm 3mm;
+      border-bottom: 1.5px solid #000;
+      border-left: 5px solid var(--type-color);
+      background: #f8fafc;
+    }
+    .doc-title-block { display: flex; flex-direction: column; gap: 0.4mm; }
+    .doc-eyebrow {
+      font-size: 6.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #475569;
+    }
+    .doc-title {
+      font-size: 12.8pt;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      color: #000;
+    }
+    .doc-header-right { display: flex; align-items: center; gap: 3mm; text-align: right; }
+    .doc-date-badge { font-size: 8.5pt; font-weight: 700; color: #1e293b; white-space: nowrap; }
+    .doc-type-chip {
+      font-size: 7.4pt;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 1.1mm 2.6mm;
+      border: 2px solid #000;
+      background: #fff;
+      color: #000;
+      white-space: nowrap;
+    }
+
+    .doc-meta-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; }
+    .doc-meta-cell { padding: 1.5mm 3mm; }
+    .doc-meta-cell.cell-br { border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; }
+    .doc-meta-cell.cell-b  { border-bottom: 1px solid #cbd5e1; }
+    .doc-meta-cell.cell-r  { border-right: 1px solid #cbd5e1; }
+
+    .mode-portrait .doc-meta-grid { grid-template-columns: 1fr; }
+    .mode-portrait .doc-meta-cell {
+      border-right: none !important;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .mode-portrait .doc-meta-cell:last-child { border-bottom: none; }
+
+    .doc-kicker {
+      font-size: 6pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #64748b;
+      margin-bottom: 0.3mm;
+    }
+    .doc-meta-val { font-size: 9pt; font-weight: 700; color: #000; line-height: 1.2; word-break: break-word; }
+    .doc-meta-val.muted-empty { color: #94a3b8; font-weight: 500; }
+
+    /* Таблица позиций */
+    .doc-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000;
+      font-size: 8pt;
+      line-height: 1.2;
+      margin-bottom: 1.8mm;
+    }
+    .doc-items-table.compact { font-size: 7.3pt; line-height: 1.15; }
+    .doc-items-table th {
+      background: #f1f5f9;
+      border: 1px solid #64748b;
+      border-bottom: 1.5px solid #000;
+      padding: 1.35mm 1.15mm;
+      font-size: 6.1pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0f172a;
+      text-align: center;
+    }
+    .doc-items-table th.th-bf { background: #f5f3ff; color: #4c1d95; }
+    .doc-items-table td {
+      border: 1px solid #94a3b8;
+      padding: 1.3mm 1.35mm;
+      vertical-align: middle;
+      word-break: break-word;
+      color: #000;
+    }
+    .doc-items-table tbody tr:nth-child(even) td:not([rowspan]):not(.td-bf) { background: #f8fafc; }
+
+    .col-num   { width: 6mm; }
+    .col-tech  { width: 17mm; }
+    .col-cat   { width: 29mm; }
+    .col-qty   { width: 15.5mm; }
+    .col-wh    { width: 16mm; }
+    .col-bf    { width: 23mm; }
+    .col-price { width: 17mm; }
+    .col-sum   { width: 22mm; }
+    .doc-items-table.has-bf .col-cat { width: 25mm; }
+
+    .mode-portrait .doc-items-table { font-size: 6.9pt; }
+    .mode-portrait .doc-items-table.has-bf { font-size: 6.4pt; }
+    .mode-portrait .doc-items-table th { padding: 0.9mm 0.7mm; font-size: 5.3pt; }
+    .mode-portrait .doc-items-table td { padding: 0.9mm 0.8mm; }
+    .mode-portrait .col-num   { width: 5mm; }
+    .mode-portrait .col-tech  { width: 12mm; }
+    .mode-portrait .col-cat,
+    .mode-portrait .doc-items-table.has-bf .col-cat { width: 18mm; }
+    .mode-portrait .col-qty   { width: 11.5mm; }
+    .mode-portrait .col-wh    { width: 11.5mm; }
+    .mode-portrait .col-bf    { width: 16mm; }
+    .mode-portrait .col-price { width: 13mm; }
+    .mode-portrait .col-sum   { width: 17.5mm; }
+
+    .td-center { text-align: center; }
+    .td-right { text-align: right; white-space: nowrap; }
+    .td-tech { font-weight: 800; font-size: 7.5pt; background: #f8fafc !important; color: #0f172a; }
+    .td-name { font-weight: 600; }
+    .td-cat {
+      font-family: ui-monospace, "Cascadia Mono", Consolas, "Segoe UI", monospace;
+      font-size: 7.1pt;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .td-qty { font-weight: 800; white-space: nowrap; font-size: 8pt; }
+    .td-wh { font-size: 7.2pt; font-weight: 600; color: #1e293b; }
+    .td-bf { background: #faf5ff !important; font-size: 7.3pt; font-weight: 700; color: #0f172a; }
+    .td-price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 7.9pt; }
+    .td-sum { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 8pt; }
+    .mode-portrait .td-price,
+    .mode-portrait .td-sum { font-size: 6.8pt; }
+
+    .doc-items-table tfoot td {
+      background: #f1f5f9;
+      border-top: 2px solid #000;
+      padding: 1.6mm 1.5mm;
+      color: #000;
+    }
+    .total-lbl {
+      font-size: 7.3pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .total-val {
+      font-size: 9.2pt;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mode-portrait .total-lbl { font-size: 6.3pt; }
+    .mode-portrait .total-val { font-size: 7.8pt; }
+
+    .doc-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.6pt;
+      font-weight: 700;
+      color: #334155;
+      padding: 0.8mm 0.5mm 1mm;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-summary-bar strong { color: #000; }
+
+    /* Подписи (Менеджер и Зав. склад) */
+    .doc-sign-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8mm;
+      margin-top: 6mm;
+      padding-top: 1.5mm;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .sign-slot {
+      display: flex;
+      align-items: flex-end;
+      gap: 2mm;
+      font-size: 7.8pt;
+      color: #000;
+    }
+    .sign-role {
+      font-size: 6.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #334155;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .sign-line {
+      flex: 1;
+      border-bottom: 1.2px solid #000;
+      min-width: 18mm;
+      margin-bottom: 0.5mm;
+    }
+    .sign-name {
+      font-size: 8pt;
+      font-weight: 800;
+      color: #000;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+    .mode-portrait .doc-sign-row {
+      gap: 4mm;
+      margin-top: 5mm;
+    }
+    .mode-portrait .sign-name { font-size: 7pt; }
+
+    /* ============ ЛИНИЯ ОТРЫВА + НАКЛЕЙКА НА КОРОБКУ ============ */
+    .tear-wrap { margin-top: 3.5mm; page-break-inside: avoid; break-inside: avoid; }
+    .cut-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 1.8mm;
+      font-size: 6.6pt;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #334155;
+    }
+    .cut-line::before, .cut-line::after {
+      content: "";
+      flex: 1;
+      border-top: 1.5px dashed #000;
+    }
+    .cut-line::before { flex: 0 0 10mm; }
+
+    .label-box {
+      border: 2px solid #000;
+      display: grid;
+      grid-template-columns: 1fr 56mm;
+      background: #fff;
+    }
+    .mode-portrait .label-box { grid-template-columns: 1fr; }
+    .label-main {
+      padding: 2.5mm 3.3mm;
+      border-right: 1.5px solid #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.8mm;
+    }
+    .mode-portrait .label-main { border-right: none; border-bottom: 1.5px solid #000; }
+    .label-kicker {
+      font-size: 6.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #475569;
+    }
+    .label-recipient { font-size: 12.6pt; font-weight: 800; line-height: 1.15; color: #000; }
+    .label-phone { font-size: 11pt; font-weight: 800; color: #000; margin-top: 0.4mm; }
+    .label-address {
+      font-size: 10pt;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #000;
+      border-top: 1px dashed #64748b;
+      padding-top: 1.4mm;
+    }
+    .label-delivery-meta { font-size: 8pt; font-weight: 600; color: #1e293b; }
+
+    .label-side {
+      padding: 2.3mm 2.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.4mm;
+      font-size: 7.8pt;
+      line-height: 1.22;
+      background: #f8fafc;
+    }
+    .label-side-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #000;
+      padding-bottom: 1mm;
+      font-weight: 800;
+      font-size: 8.4pt;
+    }
+    .label-places {
+      border: 1.5px solid #000;
+      background: #fff;
+      text-align: center;
+      padding: 1mm 2mm;
+      font-size: 9.8pt;
+      font-weight: 800;
+    }
+    .label-sender { font-size: 7.2pt; color: #000; }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 11px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .hist-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+    .hist-chip {
+      padding: 5px 10px;
+      font-size: 12px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: #334155;
+      border-radius: 99px;
+    }
+    .hist-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .hist-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Уведомления */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ============ ПЕЧАТЬ A5 ============ */
+    @media print {
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      .topbar, .editor-panel, .preview-toolbar, .modal-backdrop, .toast { display: none !important; }
+      .workspace { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      .preview-panel { position: static !important; }
+      .sheet-scaler { overflow: visible !important; padding: 0 !important; }
+      .rn-sheet,
+      .rn-sheet.mode-landscape,
+      .rn-sheet.mode-portrait {
+        width: 100% !important;
+        min-height: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .doc-header-band {
+        border-left-color: #000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .doc-items-table th,
+      .doc-items-table th.th-bf,
+      .doc-items-table tbody tr:nth-child(even) td,
+      .doc-items-table tfoot td,
+      .td-tech,
+      .td-bf,
+      .label-side {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body data-type="sklad">
+
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="brand">
+      <span>Накладные A5</span>
+      <span class="status-pill" id="catalogStatus">Загрузка прайса...</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-dark" onclick="openHistory()">История</button>
+      <button class="btn-dark" onclick="openSettings()">Настройки</button>
+      <button class="btn-dark" onclick="loadCatalog(true)">Обновить прайс</button>
+      <button class="btn-dark" onclick="resetDoc()">Новая</button>
+      <button class="btn-dark" onclick="saveDocOnly()">Сохранить</button>
+      <button class="btn-print" onclick="printNowAndSave()">Печать A5</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ЛЕВАЯ КОЛОНКА: ФОРМА -->
+    <section class="editor-panel">
+
+      <!-- 1. Тип накладной -->
+      <div class="card">
+        <div class="card-title"><span>1. Тип накладной</span></div>
+        <div class="type-tabs">
+          <button class="type-tab active" data-type="sklad" onclick="setDocType('sklad')">Склад</button>
+          <button class="type-tab" data-type="sklad2" onclick="setDocType('sklad2')">Склад 2</button>
+          <button class="type-tab" data-type="temp" onclick="setDocType('temp')">Временная</button>
+          <button class="type-tab" data-type="return" onclick="setDocType('return')">Возвратная</button>
+        </div>
+      </div>
+
+      <!-- 2. Шапка документа -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Реквизиты документа</span>
+          <span style="font-size:11px;font-weight:500;text-transform:none;" id="editModeHint"></span>
+        </div>
+        <div class="grid-meta" style="margin-bottom:8px;">
+          <div>
+            <label>Номер №</label>
+            <input type="text" id="docNumber" oninput="onDocNumberInput()" />
+          </div>
+          <div>
+            <label>Дата</label>
+            <input type="date" id="docDate" oninput="renderPreview()" />
+          </div>
+          <div>
+            <label>Менеджер</label>
+            <div class="combo-wrap" id="managerCombo">
+              <input type="text" id="manager" autocomplete="off" placeholder="Выберите или введите" />
+              <button type="button" class="combo-toggle" title="Открыть список" tabindex="-1">▾</button>
+              <div class="combo-menu" id="managerMenu"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Покупатель</label>
+            <input type="text" id="buyer" oninput="renderPreview()" />
+          </div>
+          <div>
+            <label>Телефон покупателя</label>
+            <input type="text" id="buyerPhone" oninput="renderPreview()" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label id="accountRefLabel">Номер счета №</label>
+            <input type="text" id="accountRef" oninput="renderPreview()" />
+          </div>
+          <div>
+            <label>Способ оплаты</label>
+            <div class="combo-wrap" id="paymentMethodCombo">
+              <input type="text" id="paymentMethod" autocomplete="off" />
+              <button type="button" class="combo-toggle" title="Открыть список" tabindex="-1">▾</button>
+              <div class="combo-menu" id="paymentMethodMenu"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Подбор товаров со склада -->
+      <div class="card">
+        <div class="card-title">
+          <span>3. Товары («Склад данных»)</span>
+          <button class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="addCustomItem()">+ Своя позиция</button>
+        </div>
+
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Поиск по артикулу, коду или названию"
+            autocomplete="off"
+          />
+          <div id="searchResults" class="search-results"></div>
+        </div>
+
+        <div class="checks-row" style="margin-top:8px;">
+          <label><input type="checkbox" id="showPriceCol" checked onchange="renderPreview()"> Печатать цену и сумму</label>
+          <label><input type="checkbox" id="groupByTech" checked onchange="renderPreview()"> Объединять «Технику»</label>
+          <span class="cart-summary-text" id="cartSummary">Позиций: <strong>0</strong></span>
+        </div>
+
+        <!-- Только для «Склад 2» -->
+        <div class="sklad2-bar" id="sklad2CartBar">
+          <label>
+            <input type="checkbox" id="showBoughtFrom" onchange="renderPreview()">
+            Показывать столбец «У кого купили» в накладной
+          </label>
+          <button type="button" class="btn-mini-purple" id="btnApplyBfAll" onclick="copyFirstBoughtFromToAll()" style="display:none;">
+            Всем как в №1
+          </button>
+        </div>
+
+        <div id="cartContainer" class="cart-list"></div>
+      </div>
+
+      <!-- 4. Отрывная наклейка на коробку -->
+      <div class="card">
+        <div class="card-title">
+          <span>4. Отрывная наклейка (на коробку / посылку)</span>
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;text-transform:none;font-weight:600;color:var(--text);">
+            <input type="checkbox" id="showLabel" checked onchange="renderPreview()"> Печатать отрывную часть
+          </label>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Получатель</label>
+            <input type="text" id="labelRecipient" oninput="renderPreview()" />
+          </div>
+          <div>
+            <label>Телефон получателя</label>
+            <input type="text" id="labelPhone" oninput="renderPreview()" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>Адрес доставки</label>
+          <textarea id="labelAddress" oninput="renderPreview()"></textarea>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>ТК / Способ отправки</label>
+            <div class="combo-wrap" id="carrierCombo">
+              <input type="text" id="labelCarrier" autocomplete="off" placeholder="Выберите или введите" />
+              <button type="button" class="combo-toggle" title="Открыть список" tabindex="-1">▾</button>
+              <div class="combo-menu" id="carrierMenu"></div>
+            </div>
+          </div>
+          <div>
+            <label>Кол-во мест</label>
+            <input type="text" id="labelPlaces" value="1" oninput="renderPreview()" />
+          </div>
+          <div>
+            <label>Примечание на коробку</label>
+            <input type="text" id="labelNote" oninput="renderPreview()" />
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ПРАВАЯ КОЛОНКА: ПРЕВЬЮ ЛИСТА A5 -->
+    <section class="preview-panel">
+      <div class="preview-toolbar">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:12px;font-weight:600;color:var(--muted);">Лист:</span>
+          <select id="orientationSelect" style="width:auto;padding:5px 8px;font-size:12px;" onchange="changeOrientation(this.value)">
+            <option value="landscape">A5 альбомная (210×148 мм)</option>
+            <option value="portrait">A5 книжная (148×210 мм)</option>
+          </select>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);">
+          В окне печати выберите <strong>A5</strong> и снимите галку <strong>«Колонтитулы»</strong>
+        </div>
+      </div>
+      <div class="sheet-scaler">
+        <div class="rn-sheet mode-landscape" id="printSheet"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модалка настроек -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Настройки бланка и отправителя</span>
+        <button class="btn-ghost" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>Поставщик / Отправитель</label>
+            <input type="text" id="setSupplier" />
+          </div>
+          <div>
+            <label>Телефон отправителя</label>
+            <input type="text" id="setSenderPhone" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Адрес склада отправителя</label>
+          <input type="text" id="setSenderAddress" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Список менеджеров (через запятую)</label>
+          <textarea id="setManagers"></textarea>
+        </div>
+        <div>
+          <label>Магазины / поставщики для «Склад 2» (через запятую)</label>
+          <textarea id="setSubWarehouses"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="closeModal('settingsModal')">Отмена</button>
+        <button class="btn-print" onclick="saveSettings()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка истории -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Архив накладных</span>
+        <button class="btn-ghost" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="hist-filters">
+          <button class="hist-chip active" data-filter="all" onclick="loadHistory('all')">Все</button>
+          <button class="hist-chip" data-filter="sklad" onclick="loadHistory('sklad')">Склад</button>
+          <button class="hist-chip" data-filter="sklad2" onclick="loadHistory('sklad2')">Склад 2</button>
+          <button class="hist-chip" data-filter="temp" onclick="loadHistory('temp')">Временная</button>
+          <button class="hist-chip" data-filter="return" onclick="loadHistory('return')">Возвратная</button>
+          <input type="text" id="histSearch" placeholder="Фильтр по клиенту или №..." style="max-width:210px;margin-left:auto;" oninput="renderHistoryList()" />
+        </div>
+        <div id="historyBody">Загрузка...</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" onclick="closeModal('historyModal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ВСТАВЬТЕ СЮДА ССЫЛКУ ВЕБ-ПРИЛОЖЕНИЯ ИЗ APPS SCRIPT (ДОЛЖНА ЗАКАНЧИВАТЬСЯ НА /exec)
+    const GAS_API_URL = 'ВСТАВЬТЕ_СЮДА_URL_ИЗ_APPS_SCRIPT';
+
+    const RU_MONTHS = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
+    const WAREHOUSE_HEAD = 'С. Богуспаев';
+    const CARRIERS = [
+      'Самовывоз',
+      'Яндекс / Такси',
+      'Индрайвер',
+      'Jet Logistic',
+      'СДЭК',
+      'Avis Logistics',
+      'Post.kz / Казпочта',
+      'Автовокзал / Фура'
+    ];
+    const PAYMENT_METHODS = [
+      'Наличные',
+      'Банк',
+      'QR Ailin',
+      'QR Galto',
+      'Kaspi перевод'
+    ];
+
+    const DEFAULT_SETTINGS = {
+      supplier: 'ТОО КазДорЗапчасть Лтд',
+      senderPhone: '',
+      senderAddress: 'г. Алматы',
+      managers: 'Ерлан, Жанат, Лаура, Мадияр, Санжар, Тимур',
+      subWarehouses: 'ZTZ, Албан Тулпар, Чен Ган, ШЧА, Рабин, Erjol, Альпион, Сабр, Тарлан, Global Trade, Заказ Китай'
+    };
+
+    const TYPE_META = {
+      sklad:  { label: 'Склад',      chip: 'СКЛАД',     docPrefix: 'Расходная накладная',  accountLbl: 'Номер счета №', defaultWh: 'Склад' },
+      sklad2: { label: 'Склад 2',    chip: 'СКЛАД 2',   docPrefix: 'Расходная накладная',  accountLbl: 'Номер счета №', defaultWh: 'Склад №2' },
+      temp:   { label: 'Временная',  chip: 'ВРЕМЕННАЯ', docPrefix: 'Расходная накладная',  accountLbl: 'Номер счета №', defaultWh: 'Склад' },
+      return: { label: 'Возвратная', chip: 'ВОЗВРАТ',   docPrefix: 'Возвратная накладная', accountLbl: 'Основание / Причина возврата', defaultWh: 'Склад' }
+    };
+
+    function defaultNumForType(type) {
+      return type === 'temp' ? 'ВР-001' : '001';
+    }
+
+    function makeEmptyTabState(type, initialManager) {
+      return {
+        docUid: null,
+        isSavedEdit: false,
+        editModeHint: '',
+        docNumber: '',
+        docNumberTouched: false,
+        docDate: new Date().toISOString().slice(0, 10),
+        manager: initialManager || '',
+        buyer: '',
+        buyerPhone: '',
+        accountRef: '',
+        paymentMethod: '',
+        showPriceCol: true,
+        groupByTech: true,
+        showBoughtFrom: false,
+        showLabel: true,
+        labelRecipient: '',
+        labelPhone: '',
+        labelAddress: '',
+        labelCarrier: '',
+        labelPlaces: '1',
+        labelNote: '',
+        cart: []
+      };
+    }
+
+    let SETTINGS = loadSettings();
+    let CATALOG = [];
+    let CATALOG_INDEX = [];
+    let NEXT_NUMBERS = { sklad: '001', sklad2: '001', temp: 'ВР-001', return: '001' };
+    let DOC_TYPE = 'sklad';
+    let DOC_UID = null;
+    let IS_SAVED_EDIT = false;
+    let IS_SAVING = { sklad: false, sklad2: false, temp: false, return: false };
+    let CART = [];
+    let TAB_STATES = {};
+    let LAST_MATCHES = [];
+    let FOCUSED_IDX = -1;
+    let HISTORY_LIST = [];
+
+    function initTabStates() {
+      const lastMgr = localStorage.getItem('rn_last_manager') || '';
+      TAB_STATES = {
+        sklad:  makeEmptyTabState('sklad', lastMgr),
+        sklad2: makeEmptyTabState('sklad2', lastMgr),
+        temp:   makeEmptyTabState('temp', lastMgr),
+        return: makeEmptyTabState('return', lastMgr)
+      };
+    }
+
+    function saveCurrentTabState() {
+      const st = TAB_STATES[DOC_TYPE];
+      if (!st) return;
+      st.docUid = DOC_UID;
+      st.isSavedEdit = IS_SAVED_EDIT;
+      st.editModeHint = document.getElementById('editModeHint').textContent;
+      st.docNumber = document.getElementById('docNumber').value;
+      st.docDate = document.getElementById('docDate').value;
+      st.manager = document.getElementById('manager').value;
+      st.buyer = document.getElementById('buyer').value;
+      st.buyerPhone = document.getElementById('buyerPhone').value;
+      st.accountRef = document.getElementById('accountRef').value;
+      st.paymentMethod = document.getElementById('paymentMethod').value;
+      st.showPriceCol = document.getElementById('showPriceCol').checked;
+      st.groupByTech = document.getElementById('groupByTech').checked;
+      st.showBoughtFrom = document.getElementById('showBoughtFrom').checked;
+      st.showLabel = document.getElementById('showLabel').checked;
+      st.labelRecipient = document.getElementById('labelRecipient').value;
+      st.labelPhone = document.getElementById('labelPhone').value;
+      st.labelAddress = document.getElementById('labelAddress').value;
+      st.labelCarrier = document.getElementById('labelCarrier').value;
+      st.labelPlaces = document.getElementById('labelPlaces').value;
+      st.labelNote = document.getElementById('labelNote').value;
+      st.cart = CART;
+    }
+
+    function loadTabState(type) {
+      const st = TAB_STATES[type];
+      if (!st) return;
+      DOC_UID = st.docUid;
+      IS_SAVED_EDIT = st.isSavedEdit;
+      CART = st.cart;
+
+      if (!st.isSavedEdit && !st.docNumberTouched) {
+        st.docNumber = NEXT_NUMBERS[type] || defaultNumForType(type);
+      }
+
+      document.getElementById('editModeHint').textContent = st.editModeHint || '';
+      document.getElementById('docNumber').value = st.docNumber || '';
+      document.getElementById('docDate').value = st.docDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('manager').value = st.manager || '';
+      document.getElementById('buyer').value = st.buyer || '';
+      document.getElementById('buyerPhone').value = st.buyerPhone || '';
+      document.getElementById('accountRef').value = st.accountRef || '';
+      document.getElementById('paymentMethod').value = st.paymentMethod || '';
+      document.getElementById('showPriceCol').checked = st.showPriceCol !== false;
+      document.getElementById('groupByTech').checked = st.groupByTech !== false;
+      document.getElementById('showBoughtFrom').checked = !!st.showBoughtFrom;
+      document.getElementById('showLabel').checked = st.showLabel !== false;
+      document.getElementById('labelRecipient').value = st.labelRecipient || '';
+      document.getElementById('labelPhone').value = st.labelPhone || '';
+      document.getElementById('labelAddress').value = st.labelAddress || '';
+      document.getElementById('labelCarrier').value = st.labelCarrier || '';
+      document.getElementById('labelPlaces').value = st.labelPlaces || '1';
+      document.getElementById('labelNote').value = st.labelNote || '';
+
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').classList.remove('open');
+      closeAllComboMenus();
+    }
+
+    function applyActiveTabChrome() {
+      document.body.dataset.type = DOC_TYPE;
+      document.querySelectorAll('.type-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.type === DOC_TYPE);
+      });
+      document.getElementById('accountRefLabel').textContent = TYPE_META[DOC_TYPE].accountLbl;
+    }
+
+    function onDocNumberInput() {
+      const st = TAB_STATES[DOC_TYPE];
+      if (st) {
+        st.docNumberTouched = true;
+        st.docNumber = document.getElementById('docNumber').value;
+      }
+      renderPreview();
+    }
+
+    /* --- API-клиент для GitHub Pages -> Apps Script --- */
+    function rn_checkApiUrl() {
+      if (!GAS_API_URL || GAS_API_URL.indexOf('ВСТАВЬТЕ_СЮДА') !== -1 || !/^https:\/\/script\.google\.com\//.test(GAS_API_URL)) {
+        throw new Error('Укажите рабочий URL .../exec в константе GAS_API_URL в index.html');
+      }
+    }
+
+    async function rn_parseResponse(res) {
+      const text = await res.text();
+      const trimmed = text.trim();
+      if (!trimmed || trimmed.charAt(0) === '<') {
+        throw new Error('Сервер вернул HTML вместо JSON. Проверьте URL (/exec), права «Доступ: Все» и авторизацию скрипта.');
+      }
+      const data = JSON.parse(trimmed);
+      if (data && data.ok === false) {
+        throw new Error(data.error || 'Ошибка ответа Apps Script');
+      }
+      return data;
+    }
+
+    async function rn_apiGet(action, params) {
+      rn_checkApiUrl();
+      const url = new URL(GAS_API_URL);
+      url.searchParams.set('action', action);
+      url.searchParams.set('_ts', String(Date.now()));
+      if (params) {
+        Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
+      }
+      const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+      return rn_parseResponse(res);
+    }
+
+    async function rn_apiPost(action, bodyObj) {
+      rn_checkApiUrl();
+      const payload = Object.assign({ action: action }, bodyObj || {});
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return rn_parseResponse(res);
+    }
+
+    function getManagersList() {
+      return (SETTINGS.managers || '').split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function getBoughtFromList() {
+      const seen = new Set();
+      return (SETTINGS.subWarehouses || '')
+        .split(',')
+        .map(w => w.trim().replace(/^склад\s*№?\s*2\s*/i, '').trim())
+        .filter(w => {
+          const k = w.toLowerCase();
+          if (!w || seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+    }
+
+    function normalizeUnit(u) {
+      const s = String(u || '').toLowerCase().trim();
+      if (/ком|к-т|^кт\.?$/.test(s)) return 'комп';
+      return 'шт';
+    }
+
+    function fmtQty(n) {
+      const num = Number(n);
+      if (isNaN(num)) return String(n || 0);
+      return Number.isInteger(num) ? String(num) : String(num).replace('.', ',');
+    }
+
+    function parsePriceNum(val) {
+      const s = String(val == null ? '' : val)
+        .replace(/\u00A0/g, '')
+        .replace(/\s+/g, '')
+        .replace(/₸|тг\.?/gi, '')
+        .replace(',', '.')
+        .trim();
+      if (!s || !/^\d+(\.\d+)?$/.test(s)) return null;
+      const n = parseFloat(s);
+      return isNaN(n) ? null : n;
+    }
+
+    function fmtMoney(n) {
+      const rounded = Math.round((Number(n) || 0) * 100) / 100;
+      const parts = rounded.toFixed(2).split('.');
+      const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return parts[1] === '00' ? intPart : intPart + ',' + parts[1];
+    }
+
+    function fmtPriceCell(val) {
+      const parsed = parsePriceNum(val);
+      if (parsed !== null) return fmtMoney(parsed);
+      return String(val == null ? '' : val).trim();
+    }
+
+    function calcLineSum(row) {
+      const price = parsePriceNum(row.priceNote);
+      if (price === null) return null;
+      const qty = Number(row.qty) || 0;
+      return Math.round(price * qty * 100) / 100;
+    }
+
+    function calcOrderTotal() {
+      let total = 0;
+      let hasAny = false;
+      CART.forEach(r => {
+        const s = calcLineSum(r);
+        if (s !== null) {
+          total += s;
+          hasAny = true;
+        }
+      });
+      return {
+        hasAny: hasAny,
+        total: Math.round(total * 100) / 100
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTabStates();
+
+      initStaticCombo('managerCombo', 'manager', 'managerMenu', getManagersList, () => {
+        saveLastManager();
+        renderPreview();
+      });
+      initStaticCombo('paymentMethodCombo', 'paymentMethod', 'paymentMethodMenu', () => PAYMENT_METHODS, () => {
+        renderPreview();
+      });
+      initStaticCombo('carrierCombo', 'labelCarrier', 'carrierMenu', () => CARRIERS, () => {
+        renderPreview();
+      });
+      bindCartBoughtFromCombos();
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.combo-wrap')) closeAllComboMenus();
+      });
+
+      const savedOrient = localStorage.getItem('rn_orientation') || 'landscape';
+      document.getElementById('orientationSelect').value = savedOrient;
+      changeOrientation(savedOrient);
+
+      bindSearch();
+      setDocType('sklad', true);
+      loadCatalog(false);
+    });
+
+    /* --- Кастомные комбобоксы --- */
+    function closeAllComboMenus(exceptEl) {
+      document.querySelectorAll('.combo-menu.open').forEach(m => {
+        if (m !== exceptEl) m.classList.remove('open');
+      });
+    }
+
+    function buildComboMenuHtml(options, currentVal, query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = q ? options.filter(o => o.toLowerCase().includes(q)) : options;
+      if (!filtered.length) {
+        return '<div class="combo-empty">Свой вариант — продолжайте ввод</div>';
+      }
+      const curNorm = (currentVal || '').trim().toLowerCase();
+      return filtered.map(opt => {
+        const isActive = opt.toLowerCase() === curNorm;
+        return `<div class="combo-opt ${isActive ? 'active' : ''}" data-val="${escAttr(opt)}"><span>${esc(opt)}</span>${isActive ? '<span class="combo-check">✓</span>' : ''}</div>`;
+      }).join('');
+    }
+
+    function initStaticCombo(wrapId, inputId, menuId, getOptions, onChange) {
+      const wrap = document.getElementById(wrapId);
+      const input = document.getElementById(inputId);
+      const btn = wrap.querySelector('.combo-toggle');
+      const menu = document.getElementById(menuId);
+
+      const openFull = () => {
+        closeAllComboMenus(menu);
+        menu.innerHTML = buildComboMenuHtml(getOptions(), input.value, '');
+        menu.classList.add('open');
+      };
+
+      input.addEventListener('focus', openFull);
+      input.addEventListener('click', openFull);
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (menu.classList.contains('open')) menu.classList.remove('open');
+        else { input.focus(); openFull(); }
+      });
+      input.addEventListener('input', () => {
+        closeAllComboMenus(menu);
+        menu.innerHTML = buildComboMenuHtml(getOptions(), input.value, input.value);
+        menu.classList.add('open');
+        onChange();
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Escape') menu.classList.remove('open');
+      });
+      menu.addEventListener('mousedown', e => {
+        const opt = e.target.closest('.combo-opt');
+        if (!opt) return;
+        e.preventDefault();
+        input.value = opt.dataset.val;
+        menu.classList.remove('open');
+        onChange();
+      });
+    }
+
+    function bindCartBoughtFromCombos() {
+      const box = document.getElementById('cartContainer');
+      const openMenu = (wrap, filterQuery) => {
+        const menu = wrap.querySelector('.combo-menu');
+        const input = wrap.querySelector('input');
+        if (!menu || !input) return;
+        closeAllComboMenus(menu);
+        menu.innerHTML = buildComboMenuHtml(getBoughtFromList(), input.value, filterQuery);
+        menu.classList.add('open');
+      };
+
+      box.addEventListener('click', e => {
+        const btn = e.target.closest('.bf-combo-toggle');
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const wrap = btn.closest('.combo-wrap');
+          const menu = wrap.querySelector('.combo-menu');
+          if (menu.classList.contains('open')) menu.classList.remove('open');
+          else openMenu(wrap, '');
+          return;
+        }
+        const inp = e.target.closest('.bf-combo-input');
+        if (inp) openMenu(inp.closest('.combo-wrap'), '');
+      });
+
+      box.addEventListener('focusin', e => {
+        const inp = e.target.closest('.bf-combo-input');
+        if (inp) openMenu(inp.closest('.combo-wrap'), '');
+      });
+
+      box.addEventListener('input', e => {
+        const inp = e.target.closest('.bf-combo-input');
+        if (inp) openMenu(inp.closest('.combo-wrap'), inp.value);
+      });
+
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          const inp = e.target.closest('.bf-combo-input');
+          if (inp) inp.closest('.combo-wrap').querySelector('.combo-menu').classList.remove('open');
+        }
+      });
+
+      box.addEventListener('mousedown', e => {
+        const opt = e.target.closest('.combo-opt');
+        if (!opt) return;
+        const wrap = opt.closest('.combo-wrap');
+        if (!wrap || wrap.dataset.bfIdx === undefined) return;
+        e.preventDefault();
+        const idx = parseInt(wrap.dataset.bfIdx, 10);
+        const inp = wrap.querySelector('input');
+        inp.value = opt.dataset.val;
+        wrap.querySelector('.combo-menu').classList.remove('open');
+        updateRow(idx, 'boughtFrom', opt.dataset.val);
+      });
+    }
+
+    /* --- Загрузка каталога --- */
+    function loadCatalog(forceRefresh) {
+      const badge = document.getElementById('catalogStatus');
+      badge.textContent = forceRefresh ? 'Обновляю прайс...' : 'Загрузка прайса...';
+      rn_apiGet('init', { force: forceRefresh ? '1' : '0' })
+        .then(res => {
+          CATALOG = res.catalog || [];
+          CATALOG_INDEX = CATALOG.map(item => {
+            const raw = (item[0] + ' ' + item[2] + ' ' + item[1]).toLowerCase().replace(/ё/g, 'е');
+            const compact = (item[0] + item[2]).toLowerCase().replace(/[^a-zа-я0-9]/g, '');
+            return { raw, compact };
+          });
+          if (res.nextNumbers) {
+            NEXT_NUMBERS = res.nextNumbers;
+            Object.keys(TAB_STATES).forEach(t => {
+              const st = TAB_STATES[t];
+              if (!st.isSavedEdit && !st.docNumberTouched) {
+                st.docNumber = NEXT_NUMBERS[t] || defaultNumForType(t);
+              }
+            });
+            const curSt = TAB_STATES[DOC_TYPE];
+            if (curSt && !curSt.isSavedEdit && !curSt.docNumberTouched) {
+              document.getElementById('docNumber').value = curSt.docNumber;
+            }
+          }
+          badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + res.updatedAt + ')';
+          renderPreview();
+          if (forceRefresh) showToast('Прайс обновлён');
+        })
+        .catch(err => {
+          badge.textContent = 'Ошибка прайса';
+          showToast('Ошибка: ' + (err.message || err));
+        });
+    }
+
+    function setDocType(type, initOnly) {
+      if (!initOnly) saveCurrentTabState();
+      DOC_TYPE = TYPE_META[type] ? type : 'sklad';
+      applyActiveTabChrome();
+      loadTabState(DOC_TYPE);
+      renderCart();
+      renderPreview();
+    }
+
+    function changeOrientation(mode) {
+      const sheet = document.getElementById('printSheet');
+      const styleEl = document.getElementById('pageSizeStyle');
+      sheet.classList.toggle('mode-landscape', mode === 'landscape');
+      sheet.classList.toggle('mode-portrait', mode === 'portrait');
+      styleEl.textContent = mode === 'portrait'
+        ? '@page { size: A5 portrait; margin: 5mm; }'
+        : '@page { size: A5 landscape; margin: 5mm; }';
+      localStorage.setItem('rn_orientation', mode);
+    }
+
+    function detectTech(name, catNum) {
+      const s = (String(name || '') + ' ' + String(catNum || '')).toLowerCase();
+      if (/фильтр|\bcx\d|\blf\d|\bjx\d|\bpl\d{3}|\bpu\d{3,}|\buc\d{3}|hf\d{4}|p55\d/.test(s)) return 'Фильтра';
+      if (/weichai|wd615|wd618|wp6|wp10|wp12|wp13|6126\d|6150\d|6156\d|6180\d/.test(s)) return 'Weichai';
+      if (/zl50|lw300|zl40/.test(s)) return 'ZL50G';
+      if (/gr215|gr180|py180/.test(s)) return 'GR215';
+      if (/cummins|6ct|nt855|sd22|sd23|sd32|c39\d/.test(s)) return 'Cummins';
+      if (/shacman|dz9\d/.test(s)) return 'Shacman';
+      if (/howo|vg15\d|az9\d/.test(s)) return 'HOWO';
+      if (/lonking|lg312/.test(s)) return 'LONKING';
+      if (/sany|stg\d|skt\d/.test(s)) return 'SANY';
+      if (/sdlg/.test(s)) return 'SDLG';
+      if (/heli/.test(s)) return 'HELI';
+      if (/shantui/.test(s)) return 'Shantui';
+      if (/yuchai/.test(s)) return 'Yuchai';
+      if (/\bsem\b/.test(s)) return 'SEM';
+      if (/wz30/.test(s)) return 'WZ30-25';
+      if (/dong[\s-]?feng/.test(s)) return 'Dong-Feng';
+      return '';
+    }
+
+    /* --- Поиск по прайсу --- */
+    function bindSearch() {
+      const input = document.getElementById('searchInput');
+      const box = document.getElementById('searchResults');
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase().replace(/ё/g, 'е');
+        if (!q) { box.classList.remove('open'); return; }
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const qCompact = q.replace(/[^a-zа-я0-9]/g, '');
+        const matches = [];
+
+        for (let i = 0; i < CATALOG_INDEX.length; i++) {
+          const idx = CATALOG_INDEX[i];
+          let ok = true;
+          for (let t = 0; t < tokens.length; t++) {
+            if (idx.raw.indexOf(tokens[t]) === -1) {
+              if (!(tokens.length === 1 && qCompact.length >= 3 && idx.compact.indexOf(qCompact) !== -1)) {
+                ok = false; break;
+              }
+            }
+          }
+          if (ok) {
+            matches.push(i);
+            if (matches.length >= 25) break;
+          }
+        }
+        LAST_MATCHES = matches;
+        FOCUSED_IDX = matches.length ? 0 : -1;
+        renderSearchResults();
+      });
+
+      input.addEventListener('keydown', e => {
+        if (!box.classList.contains('open')) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          FOCUSED_IDX = Math.min(LAST_MATCHES.length - 1, FOCUSED_IDX + 1);
+          renderSearchResults();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          FOCUSED_IDX = Math.max(0, FOCUSED_IDX - 1);
+          renderSearchResults();
+        } else if (e.key === 'Enter' && FOCUSED_IDX >= 0 && LAST_MATCHES[FOCUSED_IDX] != null) {
+          e.preventDefault();
+          addFromCatalog(LAST_MATCHES[FOCUSED_IDX]);
+        } else if (e.key === 'Escape') {
+          box.classList.remove('open');
+        }
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.search-wrap')) box.classList.remove('open');
+      });
+    }
+
+    function renderSearchResults() {
+      const box = document.getElementById('searchResults');
+      if (!LAST_MATCHES.length) {
+        box.innerHTML = '<div style="padding:10px;color:#64748b;text-align:center;">Ничего не найдено</div>';
+        box.classList.add('open');
+        return;
+      }
+      box.innerHTML = LAST_MATCHES.map((catIdx, i) => {
+        const it = CATALOG[catIdx];
+        const price = it[8] || it[7] || it[6] || 0;
+        const unit = normalizeUnit(it[3]);
+        const stockHtml = it[4] > 0
+          ? `<span class="stock-ok">Ост: ${fmtQty(it[4])} ${unit}</span>`
+          : `<span class="stock-zero">Ост: 0</span>`;
+        return `
+          <div class="sr-item ${i === FOCUSED_IDX ? 'focused' : ''}" onclick="addFromCatalog(${catIdx})">
+            <div>
+              <div class="sr-name">${esc(it[1])}</div>
+              <div class="sr-meta">Код: ${esc(it[0] || '—')} | Кат. №: ${esc(it[2] || '—')}</div>
+            </div>
+            <div class="sr-right">
+              <div>${stockHtml}</div>
+              ${price ? `<div style="color:#64748b;font-size:10.5px;">Розн: ${fmt(price)} ₸</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.classList.add('open');
+    }
+
+    function addFromCatalog(catIdx) {
+      const it = CATALOG[catIdx];
+      if (!it) return;
+      const existing = CART.find(r => r.code && r.code === it[0] && r.name === it[1]);
+      if (existing) {
+        existing.qty = Math.round(Number(existing.qty) || 0) + 1;
+      } else {
+        CART.push({
+          code: it[0],
+          tech: detectTech(it[1], it[2]),
+          name: it[1],
+          catNum: it[2],
+          qty: 1,
+          unit: normalizeUnit(it[3]),
+          warehouse: TYPE_META[DOC_TYPE].defaultWh,
+          boughtFrom: '',
+          weight: Number(it[5]) || 0,
+          priceNote: it[8] || it[7] || it[6] || ''
+        });
+      }
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('searchResults').classList.remove('open');
+      input.focus();
+      renderCart();
+      renderPreview();
+    }
+
+    function addCustomItem() {
+      CART.push({
+        code: '',
+        tech: '',
+        name: '',
+        catNum: '',
+        qty: 1,
+        unit: 'шт',
+        warehouse: TYPE_META[DOC_TYPE].defaultWh,
+        boughtFrom: '',
+        weight: 0,
+        priceNote: ''
+      });
+      renderCart();
+      renderPreview();
+    }
+
+    function copyFirstBoughtFromToAll() {
+      if (!CART.length) return;
+      const val = (CART[0].boughtFrom || '').trim();
+      if (!val) {
+        showToast('Сначала выберите магазин в позиции №1');
+        return;
+      }
+      CART.forEach(r => { r.boughtFrom = val; });
+      renderCart();
+      renderPreview();
+      showToast('«' + val + '» подставлен во все позиции');
+    }
+
+    function updateCartSummaryBar() {
+      const el = document.getElementById('cartSummary');
+      if (!el) return;
+      const ord = calcOrderTotal();
+      el.innerHTML = 'Позиций: <strong>' + CART.length + '</strong>'
+        + (ord.hasAny ? ' &nbsp;|&nbsp; Сумма: <strong>' + fmtMoney(ord.total) + ' ₸</strong>' : '');
+    }
+
+    function updateRow(idx, field, val) {
+      if (!CART[idx]) return;
+      if (field === 'qty') {
+        CART[idx].qty = Math.round(parseFloat(val) || 0);
+      } else if (field === 'weight') {
+        CART[idx].weight = parseFloat(val) || 0;
+      } else if (field === 'unit') {
+        CART[idx].unit = normalizeUnit(val);
+      } else {
+        CART[idx][field] = val;
+      }
+      if (field === 'qty' || field === 'priceNote') {
+        const sumEl = document.getElementById('rowSum_' + idx);
+        if (sumEl) {
+          const lineSum = calcLineSum(CART[idx]);
+          sumEl.textContent = lineSum !== null ? fmtMoney(lineSum) + ' ₸' : '—';
+        }
+        updateCartSummaryBar();
+      }
+      renderPreview();
+    }
+
+    function removeRow(idx) {
+      CART.splice(idx, 1);
+      renderCart();
+      renderPreview();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cartContainer');
+      const isSklad2 = DOC_TYPE === 'sklad2';
+      updateCartSummaryBar();
+      document.getElementById('sklad2CartBar').classList.toggle('visible', isSklad2);
+      document.getElementById('btnApplyBfAll').style.display = (isSklad2 && CART.length > 1) ? 'inline-flex' : 'none';
+
+      if (!CART.length) {
+        box.innerHTML = '<div class="empty-cart">Найдите запчасть выше или нажмите «+ Своя позиция»</div>';
+        return;
+      }
+      box.innerHTML = CART.map((r, i) => {
+        const u = normalizeUnit(r.unit);
+        const lineSum = calcLineSum(r);
+        const bfHtml = isSklad2 ? `
+          <div class="bf-inline">
+            <span class="bf-lbl">У кого купили:</span>
+            <div class="combo-wrap" data-bf-idx="${i}">
+              <input type="text" class="bf-combo-input" autocomplete="off" placeholder="Выберите магазин или впишите..." value="${escAttr(r.boughtFrom || '')}" oninput="updateRow(${i},'boughtFrom',this.value)" />
+              <button type="button" class="combo-toggle bf-combo-toggle" title="Открыть список" tabindex="-1">▾</button>
+              <div class="combo-menu"></div>
+            </div>
+          </div>
+        ` : '';
+        return `
+          <div class="cart-row">
+            <div class="cart-row-top">
+              <div class="row-num">${i + 1}</div>
+              <div>
+                <input type="text" placeholder="Техника" value="${escAttr(r.tech)}" oninput="updateRow(${i},'tech',this.value)" />
+              </div>
+              <div>
+                <input type="text" placeholder="Наименование товара" value="${escAttr(r.name)}" oninput="updateRow(${i},'name',this.value)" />
+              </div>
+              <button class="btn-del" title="Удалить" onclick="removeRow(${i})">×</button>
+            </div>
+            <div class="cart-row-bot">
+              <div>
+                <span class="mini-lbl">Каталожный номер</span>
+                <input type="text" value="${escAttr(r.catNum)}" oninput="updateRow(${i},'catNum',this.value)" />
+              </div>
+              <div>
+                <span class="mini-lbl">Кол-во</span>
+                <input type="number" min="1" step="1" value="${r.qty}" oninput="updateRow(${i},'qty',this.value)" />
+              </div>
+              <div>
+                <span class="mini-lbl">Ед. изм.</span>
+                <select onchange="updateRow(${i},'unit',this.value)">
+                  <option value="шт" ${u === 'шт' ? 'selected' : ''}>шт</option>
+                  <option value="комп" ${u === 'комп' ? 'selected' : ''}>комп</option>
+                </select>
+              </div>
+              <div>
+                <span class="mini-lbl">Склад</span>
+                <input type="text" value="${escAttr(r.warehouse)}" oninput="updateRow(${i},'warehouse',this.value)" />
+              </div>
+              <div>
+                <span class="mini-lbl">Цена</span>
+                <input type="text" value="${escAttr(r.priceNote)}" oninput="updateRow(${i},'priceNote',this.value)" />
+              </div>
+            </div>
+            <div class="cart-row-footer ${isSklad2 ? 'has-bf' : ''}">
+              ${bfHtml}
+              <span class="row-sum-badge">Сумма: <strong id="rowSum_${i}">${lineSum !== null ? esc(fmtMoney(lineSum)) + ' ₸' : '—'}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatRuDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return `${String(parseInt(p[2], 10)).padStart(2, '0')} ${RU_MONTHS[parseInt(p[1], 10) - 1] || ''} ${p[0]} года`;
+    }
+
+    function calcTotalWeight() {
+      return CART.reduce((s, r) => s + (Number(r.weight) || 0) * (Number(r.qty) || 0), 0);
+    }
+
+    function calcQtyBreakdown() {
+      let pcs = 0, sets = 0;
+      CART.forEach(r => {
+        const q = Number(r.qty) || 0;
+        if (normalizeUnit(r.unit) === 'комп') sets += q;
+        else pcs += q;
+      });
+      const parts = [];
+      if (pcs > 0) parts.push(`${fmtQty(pcs)} шт`);
+      if (sets > 0) parts.push(`${fmtQty(sets)} комп`);
+      return parts.join(', ');
+    }
+
+    function calcVerticalSpans(getVal) {
+      const spans = new Array(CART.length).fill(1);
+      for (let i = 0; i < CART.length; ) {
+        const key = String(getVal(CART[i]) || '').trim().toLowerCase();
+        if (!key) { i++; continue; }
+        let j = i + 1;
+        while (j < CART.length && String(getVal(CART[j]) || '').trim().toLowerCase() === key) j++;
+        spans[i] = j - i;
+        for (let k = i + 1; k < j; k++) spans[k] = 0;
+        i = j;
+      }
+      return spans;
+    }
+
+    function renderPreview() {
+      const meta = TYPE_META[DOC_TYPE];
+      let cleanNum = (document.getElementById('docNumber').value || '').trim() || defaultNumForType(DOC_TYPE);
+      if (DOC_TYPE === 'temp' && !/^вр-/i.test(cleanNum)) cleanNum = 'ВР-' + cleanNum;
+      const dateStr = formatRuDate(document.getElementById('docDate').value);
+      const dateShort = (document.getElementById('docDate').value || '').split('-').reverse().join('.');
+
+      const buyer = document.getElementById('buyer').value.trim();
+      const buyerPhone = document.getElementById('buyerPhone').value.trim();
+      const buyerDisplay = [buyer, buyerPhone].filter(Boolean).join(' · ');
+      const manager = document.getElementById('manager').value.trim();
+      const accountRef = document.getElementById('accountRef').value.trim();
+      const paymentMethod = document.getElementById('paymentMethod').value.trim();
+      const showBoughtFrom = DOC_TYPE === 'sklad2' && document.getElementById('showBoughtFrom').checked;
+      const showPrice = document.getElementById('showPriceCol').checked;
+      const groupTech = document.getElementById('groupByTech').checked;
+      const showLabel = document.getElementById('showLabel').checked;
+
+      const techSpan = groupTech ? calcVerticalSpans(r => r.tech) : new Array(CART.length).fill(1);
+      const bfSpan = showBoughtFrom ? calcVerticalSpans(r => r.boughtFrom) : new Array(CART.length).fill(1);
+
+      const tableClasses = [
+        CART.length >= 6 ? 'compact' : '',
+        showBoughtFrom ? 'has-bf' : ''
+      ].filter(Boolean).join(' ');
+
+      const colCount = 6 + (showBoughtFrom ? 1 : 0) + (showPrice ? 2 : 0);
+      const ord = calcOrderTotal();
+
+      const rowsHtml = CART.length
+        ? CART.map((r, i) => {
+            const lineSum = calcLineSum(r);
+            return `
+              <tr>
+                <td class="td-center">${i + 1}</td>
+                ${techSpan[i] > 0 ? `<td class="td-center td-tech" ${techSpan[i] > 1 ? `rowspan="${techSpan[i]}"` : ''}>${esc(r.tech)}</td>` : ''}
+                <td class="td-name">${esc(r.name)}</td>
+                <td class="td-center td-cat">${esc(r.catNum)}</td>
+                <td class="td-center td-qty">${esc(fmtQty(r.qty))} ${normalizeUnit(r.unit)}</td>
+                <td class="td-center td-wh">${esc(r.warehouse || meta.defaultWh)}</td>
+                ${showBoughtFrom && bfSpan[i] > 0 ? `<td class="td-center td-bf" ${bfSpan[i] > 1 ? `rowspan="${bfSpan[i]}"` : ''}>${esc(r.boughtFrom || '')}</td>` : ''}
+                ${showPrice ? `<td class="td-right td-price">${esc(fmtPriceCell(r.priceNote))}</td>` : ''}
+                ${showPrice ? `<td class="td-right td-sum">${lineSum !== null ? esc(fmtMoney(lineSum)) : ''}</td>` : ''}
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="${colCount}" class="td-center" style="padding:10mm;color:#64748b;">Добавьте товары слева</td></tr>`;
+
+      const tfootHtml = (showPrice && CART.length) ? `
+        <tfoot>
+          <tr>
+            <td colspan="${colCount - 1}" class="td-right total-lbl">Общая сумма заказа:</td>
+            <td class="td-right total-val">${ord.hasAny ? esc(fmtMoney(ord.total)) + ' ₸' : '—'}</td>
+          </tr>
+        </tfoot>
+      ` : '';
+
+      const qtyText = calcQtyBreakdown();
+      const totalWeight = calcTotalWeight();
+
+      const lblRecipient = document.getElementById('labelRecipient').value.trim() || buyer || '—';
+      const lblPhone = document.getElementById('labelPhone').value.trim() || buyerPhone || '';
+      const lblAddress = document.getElementById('labelAddress').value.trim() || 'Укажите адрес доставки / самовывоз';
+      const lblCarrier = document.getElementById('labelCarrier').value.trim();
+      const lblPlaces = document.getElementById('labelPlaces').value.trim() || '1';
+      const lblNote = document.getElementById('labelNote').value.trim();
+
+      const labelHtml = showLabel ? `
+        <div class="tear-wrap">
+          <div class="cut-line">✂ ЛИНИЯ ОТРЫВА — НАКЛЕЙКА НА КОРОБКУ / ПОСЫЛКУ</div>
+          <div class="label-box">
+            <div class="label-main">
+              <div>
+                <div class="label-kicker">Получатель</div>
+                <div class="label-recipient">${esc(lblRecipient)}</div>
+                ${lblPhone ? `<div class="label-phone">Тел: ${esc(lblPhone)}</div>` : ''}
+              </div>
+              <div class="label-address">
+                <div class="label-kicker" style="margin-bottom:0.4mm;">Адрес доставки</div>
+                ${esc(lblAddress).replace(/\n/g, '<br>')}
+              </div>
+              ${(lblCarrier || lblNote) ? `
+                <div class="label-delivery-meta">
+                  ${lblCarrier ? `<strong>Доставка / ТК:</strong> ${esc(lblCarrier)}` : ''}
+                  ${lblCarrier && lblNote ? ' &nbsp;|&nbsp; ' : ''}
+                  ${lblNote ? `<strong>Прим.:</strong> ${esc(lblNote)}` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div class="label-side">
+              <div>
+                <div class="label-side-head">
+                  <span>№ ${esc(cleanNum)}</span>
+                  <span>${esc(meta.chip)}</span>
+                </div>
+                <div style="margin-top:1mm;"><strong>Дата:</strong> ${esc(dateShort)}</div>
+                ${manager ? `<div><strong>Менеджер:</strong> ${esc(manager)}</div>` : ''}
+                ${totalWeight > 0 ? `<div><strong>Вес:</strong> ~${totalWeight.toFixed(2).replace(/\.00$/, '')} кг</div>` : ''}
+              </div>
+              <div class="label-places">Мест: ${esc(lblPlaces)}</div>
+              <div class="label-sender">
+                <div style="font-size:6.2pt;font-weight:800;text-transform:uppercase;color:#475569;">Отправитель</div>
+                <div><strong>${esc(SETTINGS.supplier)}</strong></div>
+                ${SETTINGS.senderAddress ? `<div>${esc(SETTINGS.senderAddress)}</div>` : ''}
+                ${SETTINGS.senderPhone ? `<div>${esc(SETTINGS.senderPhone)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('printSheet').innerHTML = `
+        <div>
+          <div class="doc-frame">
+            <div class="doc-header-band">
+              <div class="doc-title-block">
+                <div class="doc-eyebrow">${esc(SETTINGS.supplier)}</div>
+                <div class="doc-title">${esc(meta.docPrefix)} №${esc(cleanNum)}</div>
+              </div>
+              <div class="doc-header-right">
+                <div class="doc-date-badge">от ${esc(dateStr)}</div>
+                <div class="doc-type-chip">${esc(meta.chip)}</div>
+              </div>
+            </div>
+
+            <div class="doc-meta-grid">
+              <div class="doc-meta-cell cell-br">
+                <div class="doc-kicker">Покупатель</div>
+                <div class="doc-meta-val ${buyerDisplay ? '' : 'muted-empty'}">${esc(buyerDisplay || '—')}</div>
+              </div>
+              <div class="doc-meta-cell cell-b">
+                <div class="doc-kicker">Менеджер</div>
+                <div class="doc-meta-val ${manager ? '' : 'muted-empty'}">${esc(manager || '—')}</div>
+              </div>
+              <div class="doc-meta-cell cell-r">
+                <div class="doc-kicker">${DOC_TYPE === 'return' ? 'Основание / причина возврата' : 'Номер счета №'}</div>
+                <div class="doc-meta-val ${accountRef ? '' : 'muted-empty'}">${esc(accountRef || '—')}</div>
+              </div>
+              <div class="doc-meta-cell">
+                <div class="doc-kicker">Способ оплаты</div>
+                <div class="doc-meta-val ${paymentMethod ? '' : 'muted-empty'}">${esc(paymentMethod || '—')}</div>
+              </div>
+            </div>
+          </div>
+
+          <table class="doc-items-table ${tableClasses}">
+            <thead>
+              <tr>
+                <th class="col-num">№</th>
+                <th class="col-tech">Техника</th>
+                <th>Наименование</th>
+                <th class="col-cat">Кат. номер</th>
+                <th class="col-qty">Кол-во</th>
+                <th class="col-wh">Склад</th>
+                ${showBoughtFrom ? '<th class="col-bf th-bf">У кого купили</th>' : ''}
+                ${showPrice ? '<th class="col-price">Цена</th>' : ''}
+                ${showPrice ? '<th class="col-sum">Сумма</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            ${tfootHtml}
+          </table>
+
+          <div class="doc-summary-bar">
+            <span>Позиций: <strong>${CART.length}</strong>${qtyText ? ` &nbsp;|&nbsp; Всего: <strong>${esc(qtyText)}</strong>` : ''}</span>
+            ${totalWeight > 0 ? `<span>Общий вес: <strong>~${totalWeight.toFixed(2).replace(/\.00$/, '')} кг</strong></span>` : ''}
+          </div>
+
+          <div class="doc-sign-row">
+            <div class="sign-slot">
+              <span class="sign-role">Менеджер:</span>
+              <span class="sign-line"></span>
+              ${manager ? `<span class="sign-name">${esc(manager)}</span>` : ''}
+            </div>
+            <div class="sign-slot">
+              <span class="sign-role">Зав. склад:</span>
+              <span class="sign-line"></span>
+              <span class="sign-name">${esc(WAREHOUSE_HEAD)}</span>
+            </div>
+          </div>
+        </div>
+        ${labelHtml}
+      `;
+    }
+
+    function buildPayload() {
+      saveCurrentTabState();
+      const ord = calcOrderTotal();
+      return {
+        docUid: DOC_UID,
+        docType: DOC_TYPE,
+        docNumber: document.getElementById('docNumber').value.trim(),
+        docDate: document.getElementById('docDate').value,
+        buyer: document.getElementById('buyer').value.trim(),
+        buyerPhone: document.getElementById('buyerPhone').value.trim(),
+        manager: document.getElementById('manager').value.trim(),
+        warehouseHead: WAREHOUSE_HEAD,
+        accountRef: document.getElementById('accountRef').value.trim(),
+        paymentMethod: document.getElementById('paymentMethod').value.trim(),
+        showBoughtFrom: document.getElementById('showBoughtFrom').checked,
+        groupByTech: document.getElementById('groupByTech').checked,
+        labelRecipient: document.getElementById('labelRecipient').value.trim(),
+        labelPhone: document.getElementById('labelPhone').value.trim(),
+        labelAddress: document.getElementById('labelAddress').value.trim(),
+        labelCarrier: document.getElementById('labelCarrier').value.trim(),
+        labelPlaces: document.getElementById('labelPlaces').value.trim() || '1',
+        labelNote: document.getElementById('labelNote').value.trim(),
+        totalWeight: Number(calcTotalWeight().toFixed(2)),
+        orderTotal: ord.hasAny ? ord.total : null,
+        showPrice: document.getElementById('showPriceCol').checked,
+        showLabel: document.getElementById('showLabel').checked,
+        items: CART.map(r => Object.assign({}, r, {
+          qty: Math.round(Number(r.qty) || 0),
+          unit: normalizeUnit(r.unit),
+          boughtFrom: String(r.boughtFrom || '').trim(),
+          lineSum: calcLineSum(r)
+        }))
+      };
+    }
+
+    function savePayloadAsync(payload, isSilent) {
+      const targetType = TYPE_META[payload.docType] ? payload.docType : DOC_TYPE;
+      if (IS_SAVING[targetType]) return;
+      IS_SAVING[targetType] = true;
+      const targetState = TAB_STATES[targetType];
+
+      if (!isSilent) showToast('Сохраняю в «Архив накладных»...');
+      rn_apiPost('save', { payload: payload })
+        .then(res => {
+          IS_SAVING[targetType] = false;
+
+          if (TAB_STATES[targetType] === targetState) {
+            targetState.docUid = res.docUid;
+            targetState.isSavedEdit = true;
+            targetState.docNumberTouched = true;
+            targetState.docNumber = res.docNumber;
+            targetState.editModeHint = 'Сохранено (' + res.docNumber + ')';
+          }
+
+          if (res.nextNumbers) {
+            NEXT_NUMBERS = res.nextNumbers;
+            Object.keys(TAB_STATES).forEach(t => {
+              const st = TAB_STATES[t];
+              if (!st.isSavedEdit && !st.docNumberTouched) {
+                st.docNumber = NEXT_NUMBERS[t] || defaultNumForType(t);
+              }
+            });
+          }
+
+          if (DOC_TYPE === targetType && TAB_STATES[targetType] === targetState) {
+            DOC_UID = targetState.docUid;
+            IS_SAVED_EDIT = true;
+            document.getElementById('docNumber').value = targetState.docNumber;
+            document.getElementById('editModeHint').textContent = targetState.editModeHint;
+            renderPreview();
+          } else if (!TAB_STATES[DOC_TYPE].isSavedEdit && !TAB_STATES[DOC_TYPE].docNumberTouched) {
+            document.getElementById('docNumber').value = TAB_STATES[DOC_TYPE].docNumber;
+            renderPreview();
+          }
+
+          showToast('Сохранено [' + TYPE_META[targetType].label + '] №' + res.docNumber);
+        })
+        .catch(err => {
+          IS_SAVING[targetType] = false;
+          showToast('Не удалось сохранить в архив: ' + (err.message || err));
+        });
+    }
+
+    function printNowAndSave() {
+      if (!CART.length) {
+        showToast('Добавьте хотя бы одну позицию');
+        return;
+      }
+      const payload = buildPayload();
+      window.print();
+      savePayloadAsync(payload, true);
+    }
+
+    function saveDocOnly() {
+      if (!CART.length) {
+        showToast('Добавьте хотя бы одну позицию');
+        return;
+      }
+      savePayloadAsync(buildPayload(), false);
+    }
+
+    function resetDoc() {
+      const keepManager = document.getElementById('manager').value;
+      TAB_STATES[DOC_TYPE] = makeEmptyTabState(DOC_TYPE, keepManager);
+      loadTabState(DOC_TYPE);
+      renderCart();
+      renderPreview();
+      showToast('Создана новая накладная');
+    }
+
+    /* --- История --- */
+    function openHistory() {
+      document.getElementById('historyModal').classList.add('open');
+      loadHistory('all');
+    }
+
+    function loadHistory(filter) {
+      document.querySelectorAll('.hist-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      const body = document.getElementById('historyBody');
+      body.innerHTML = 'Загрузка...';
+      rn_apiGet('history', { filter: filter })
+        .then(res => {
+          HISTORY_LIST = res.items || [];
+          renderHistoryList();
+        })
+        .catch(err => {
+          body.innerHTML = 'Ошибка: ' + esc(err.message || err);
+        });
+    }
+
+    function renderHistoryList() {
+      const q = (document.getElementById('histSearch').value || '').trim().toLowerCase();
+      const filtered = q
+        ? HISTORY_LIST.filter(h => (h.docNumber + ' ' + h.buyer + ' ' + h.recipient + ' ' + h.manager + ' ' + h.address).toLowerCase().includes(q))
+        : HISTORY_LIST;
+      const body = document.getElementById('historyBody');
+      if (!filtered.length) {
+        body.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">Записей пока нет</div>';
+        return;
+      }
+      body.innerHTML = filtered.map(h => {
+        const idx = HISTORY_LIST.indexOf(h);
+        return `
+          <div class="hist-row">
+            <div>
+              <div style="font-weight:700;">[${esc(h.typeLabel)}] №${esc(h.docNumber)} — ${esc(h.buyer || h.recipient || 'Без клиента')}</div>
+              <div style="font-size:11.5px;color:#64748b;">
+                ${esc(h.docDate)} · ${esc(h.manager || '—')} · ${h.itemsCount} поз.
+                ${h.address ? ' · ' + esc(h.address.slice(0, 40)) : ''}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-ghost" onclick="restoreDoc(${idx}, false)">Открыть</button>
+              <button class="btn-print" onclick="restoreDoc(${idx}, true)">Копия как новая</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function restoreDoc(idx, asCopy) {
+      const h = HISTORY_LIST[idx];
+      if (!h || !h.json) return;
+      try {
+        saveCurrentTabState();
+        const p = JSON.parse(h.json);
+        const targetType = TYPE_META[p.docType] ? p.docType : 'sklad';
+        const st = makeEmptyTabState(targetType, p.manager || '');
+
+        if (asCopy) {
+          st.docUid = null;
+          st.isSavedEdit = false;
+          st.docNumberTouched = false;
+          st.docNumber = NEXT_NUMBERS[targetType] || defaultNumForType(targetType);
+          st.docDate = new Date().toISOString().slice(0, 10);
+          st.editModeHint = 'Копия (не сохранена)';
+        } else {
+          st.docUid = p.docUid || h.uid;
+          st.isSavedEdit = true;
+          st.docNumberTouched = true;
+          st.docNumber = p.docNumber || '';
+          st.docDate = p.docDate || new Date().toISOString().slice(0, 10);
+          st.editModeHint = 'Редактирование (' + (p.docNumber || '') + ')';
+        }
+
+        st.buyer = p.buyer || '';
+        st.buyerPhone = p.buyerPhone || '';
+        st.manager = p.manager || '';
+        st.accountRef = p.accountRef || '';
+        st.paymentMethod = p.paymentMethod || '';
+        st.showBoughtFrom = !!p.showBoughtFrom;
+        st.labelRecipient = p.labelRecipient || '';
+        st.labelPhone = p.labelPhone || '';
+        st.labelAddress = p.labelAddress || '';
+        st.labelCarrier = p.labelCarrier || '';
+        st.labelPlaces = p.labelPlaces || '1';
+        st.labelNote = p.labelNote || '';
+        st.showPriceCol = p.showPrice === undefined ? true : !!p.showPrice;
+        st.groupByTech = p.groupByTech === undefined ? true : !!p.groupByTech;
+        st.showLabel = p.showLabel !== false;
+        st.cart = (p.items || []).map(x => Object.assign({}, x, {
+          qty: Math.round(Number(x.qty) || 0),
+          unit: normalizeUnit(x.unit),
+          warehouse: x.warehouse || TYPE_META[targetType].defaultWh,
+          boughtFrom: x.boughtFrom !== undefined ? x.boughtFrom : (p.docType === 'sklad2' && p.boughtFrom ? p.boughtFrom : '')
+        }));
+
+        TAB_STATES[targetType] = st;
+        DOC_TYPE = targetType;
+        applyActiveTabChrome();
+        loadTabState(DOC_TYPE);
+
+        closeModal('historyModal');
+        renderCart();
+        renderPreview();
+        showToast(asCopy ? 'Скопировано как новая накладная' : 'Накладная загружена');
+      } catch (e) {
+        showToast('Ошибка чтения записи');
+      }
+    }
+
+    /* --- Настройки --- */
+    function loadSettings() {
+      try {
+        return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem('rn_settings') || '{}'));
+      } catch (e) { return Object.assign({}, DEFAULT_SETTINGS); }
+    }
+    function openSettings() {
+      document.getElementById('setSupplier').value = SETTINGS.supplier || '';
+      document.getElementById('setSenderPhone').value = SETTINGS.senderPhone || '';
+      document.getElementById('setSenderAddress').value = SETTINGS.senderAddress || '';
+      document.getElementById('setManagers').value = SETTINGS.managers || '';
+      document.getElementById('setSubWarehouses').value = SETTINGS.subWarehouses || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function saveSettings() {
+      SETTINGS = {
+        supplier: document.getElementById('setSupplier').value.trim(),
+        senderPhone: document.getElementById('setSenderPhone').value.trim(),
+        senderAddress: document.getElementById('setSenderAddress').value.trim(),
+        managers: document.getElementById('setManagers').value.trim(),
+        subWarehouses: document.getElementById('setSubWarehouses').value.trim()
+      };
+      localStorage.setItem('rn_settings', JSON.stringify(SETTINGS));
+      closeModal('settingsModal');
+      renderPreview();
+      showToast('Настройки сохранены');
+    }
+    function saveLastManager() {
+      localStorage.setItem('rn_last_manager', document.getElementById('manager').value);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* --- Утилиты --- */
+    function fmt(n) {
+      return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
