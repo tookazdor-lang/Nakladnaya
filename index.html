@@ -180,8 +180,12 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .grid-meta { display: grid; grid-template-columns: 105px 136px 1fr; gap: 8px; }
+    .grid-pay { display: grid; grid-template-columns: 0.9fr 1.15fr 1.25fr; gap: 8px; }
+    @media (max-width: 720px) {
+      .grid-pay { grid-template-columns: 1fr 1fr; }
+    }
     @media (max-width: 600px) {
-      .grid-2, .grid-3, .grid-meta { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-meta, .grid-pay { grid-template-columns: 1fr; }
     }
 
     /* Панель настроек «У кого купили» — только для Склад 2 */
@@ -512,6 +516,7 @@
     }
     .doc-meta-val { font-size: 9pt; font-weight: 700; color: #000; line-height: 1.2; word-break: break-word; }
     .doc-meta-val.muted-empty { color: #94a3b8; font-weight: 500; }
+    .doc-pay-date { font-size: 7.8pt; font-weight: 600; color: #334155; white-space: nowrap; }
 
     /* Таблица позиций */
     .doc-items-table {
@@ -620,7 +625,8 @@
       flex-wrap: wrap;
     }
     .doc-summary-bar strong { color: #000; }
-        /* Подписи (Менеджер и Зав. склад) */
+
+    /* Подписи (Менеджер и Зав. склад) */
     .doc-sign-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -664,7 +670,6 @@
       margin-top: 5mm;
     }
     .mode-portrait .sign-name { font-size: 7pt; }
-
 
     /* ============ ЛИНИЯ ОТРЫВА + НАКЛЕЙКА НА КОРОБКУ ============ */
     .tear-wrap { margin-top: 3.5mm; page-break-inside: avoid; break-inside: avoid; }
@@ -935,7 +940,7 @@
             <input type="text" id="buyerPhone" oninput="renderPreview()" />
           </div>
         </div>
-        <div class="grid-2">
+        <div class="grid-pay">
           <div>
             <label id="accountRefLabel">Номер счета №</label>
             <input type="text" id="accountRef" oninput="renderPreview()" />
@@ -947,6 +952,10 @@
               <button type="button" class="combo-toggle" title="Открыть список" tabindex="-1">▾</button>
               <div class="combo-menu" id="paymentMethodMenu"></div>
             </div>
+          </div>
+          <div>
+            <label>Дата факт оплаты</label>
+            <input type="date" id="factPaymentDate" oninput="renderPreview()" />
           </div>
         </div>
       </div>
@@ -1119,11 +1128,10 @@
 
   <script>
     // ВСТАВЬТЕ СЮДА ССЫЛКУ ВЕБ-ПРИЛОЖЕНИЯ ИЗ APPS SCRIPT (ДОЛЖНА ЗАКАНЧИВАТЬСЯ НА /exec)
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwTS2g7qItkeCso8Nm8QvNYbAAj8teHhxfFNm4D5gJU9gSPF4QgJzNqQmkAey4TdaIkxg/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxFIoXOGRAA8MZmKA0dglom3fkQCQn7OoHmEovRYdObBzZRsHmUk5nCvqq32AGi0BvbHw/exec';
 
     const RU_MONTHS = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
-        const WAREHOUSE_HEAD = 'С. Богуспаев';
-
+    const WAREHOUSE_HEAD = 'С. Богуспаев';
     const CARRIERS = [
       'Самовывоз',
       'Яндекс / Такси',
@@ -1174,6 +1182,7 @@
         buyerPhone: '',
         accountRef: '',
         paymentMethod: '',
+        factPaymentDate: '',
         showPriceCol: true,
         groupByTech: true,
         showBoughtFrom: false,
@@ -1225,6 +1234,7 @@
       st.buyerPhone = document.getElementById('buyerPhone').value;
       st.accountRef = document.getElementById('accountRef').value;
       st.paymentMethod = document.getElementById('paymentMethod').value;
+      st.factPaymentDate = document.getElementById('factPaymentDate').value;
       st.showPriceCol = document.getElementById('showPriceCol').checked;
       st.groupByTech = document.getElementById('groupByTech').checked;
       st.showBoughtFrom = document.getElementById('showBoughtFrom').checked;
@@ -1257,6 +1267,7 @@
       document.getElementById('buyerPhone').value = st.buyerPhone || '';
       document.getElementById('accountRef').value = st.accountRef || '';
       document.getElementById('paymentMethod').value = st.paymentMethod || '';
+      document.getElementById('factPaymentDate').value = st.factPaymentDate || '';
       document.getElementById('showPriceCol').checked = st.showPriceCol !== false;
       document.getElementById('groupByTech').checked = st.groupByTech !== false;
       document.getElementById('showBoughtFrom').checked = !!st.showBoughtFrom;
@@ -1931,6 +1942,16 @@
       const manager = document.getElementById('manager').value.trim();
       const accountRef = document.getElementById('accountRef').value.trim();
       const paymentMethod = document.getElementById('paymentMethod').value.trim();
+      const factPaymentDateRaw = document.getElementById('factPaymentDate').value;
+      const factPaymentDateShort = factPaymentDateRaw ? factPaymentDateRaw.split('-').reverse().join('.') : '';
+      let payDisplayHtml = '—';
+      if (paymentMethod && factPaymentDateShort) {
+        payDisplayHtml = `${esc(paymentMethod)} <span class="doc-pay-date">· факт опл. ${esc(factPaymentDateShort)}</span>`;
+      } else if (paymentMethod) {
+        payDisplayHtml = esc(paymentMethod);
+      } else if (factPaymentDateShort) {
+        payDisplayHtml = `Факт опл. ${esc(factPaymentDateShort)}`;
+      }
       const showBoughtFrom = DOC_TYPE === 'sklad2' && document.getElementById('showBoughtFrom').checked;
       const showPrice = document.getElementById('showPriceCol').checked;
       const groupTech = document.getElementById('groupByTech').checked;
@@ -2058,7 +2079,7 @@
               </div>
               <div class="doc-meta-cell">
                 <div class="doc-kicker">Способ оплаты</div>
-                <div class="doc-meta-val ${paymentMethod ? '' : 'muted-empty'}">${esc(paymentMethod || '—')}</div>
+                <div class="doc-meta-val ${(paymentMethod || factPaymentDateShort) ? '' : 'muted-empty'}">${payDisplayHtml}</div>
               </div>
             </div>
           </div>
@@ -2100,7 +2121,6 @@
           </div>
         </div>
         ${labelHtml}
-
       `;
     }
 
@@ -2115,8 +2135,10 @@
         buyer: document.getElementById('buyer').value.trim(),
         buyerPhone: document.getElementById('buyerPhone').value.trim(),
         manager: document.getElementById('manager').value.trim(),
+        warehouseHead: WAREHOUSE_HEAD,
         accountRef: document.getElementById('accountRef').value.trim(),
         paymentMethod: document.getElementById('paymentMethod').value.trim(),
+        factPaymentDate: document.getElementById('factPaymentDate').value,
         showBoughtFrom: document.getElementById('showBoughtFrom').checked,
         groupByTech: document.getElementById('groupByTech').checked,
         labelRecipient: document.getElementById('labelRecipient').value.trim(),
@@ -2236,7 +2258,7 @@
     function renderHistoryList() {
       const q = (document.getElementById('histSearch').value || '').trim().toLowerCase();
       const filtered = q
-        ? HISTORY_LIST.filter(h => (h.docNumber + ' ' + h.buyer + ' ' + h.recipient + ' ' + h.manager + ' ' + h.address).toLowerCase().includes(q))
+        ? HISTORY_LIST.filter(h => (h.docNumber + ' ' + h.buyer + ' ' + h.recipient + ' ' + h.manager + ' ' + h.address + ' ' + (h.factPaymentDate || '')).toLowerCase().includes(q))
         : HISTORY_LIST;
       const body = document.getElementById('historyBody');
       if (!filtered.length) {
@@ -2245,12 +2267,15 @@
       }
       body.innerHTML = filtered.map(h => {
         const idx = HISTORY_LIST.indexOf(h);
+        const totalStr = (typeof h.orderTotal === 'number' && !isNaN(h.orderTotal))
+          ? ' · ' + esc(fmtMoney(h.orderTotal)) + ' ₸'
+          : '';
         return `
           <div class="hist-row">
             <div>
               <div style="font-weight:700;">[${esc(h.typeLabel)}] №${esc(h.docNumber)} — ${esc(h.buyer || h.recipient || 'Без клиента')}</div>
               <div style="font-size:11.5px;color:#64748b;">
-                ${esc(h.docDate)} · ${esc(h.manager || '—')} · ${h.itemsCount} поз.
+                ${esc(h.docDate)}${h.factPaymentDate ? ' · опл: ' + esc(h.factPaymentDate.split('-').reverse().join('.')) : ''} · ${esc(h.manager || '—')} · ${h.itemsCount} поз.${totalStr}
                 ${h.address ? ' · ' + esc(h.address.slice(0, 40)) : ''}
               </div>
             </div>
@@ -2278,6 +2303,7 @@
           st.docNumberTouched = false;
           st.docNumber = NEXT_NUMBERS[targetType] || defaultNumForType(targetType);
           st.docDate = new Date().toISOString().slice(0, 10);
+          st.factPaymentDate = '';
           st.editModeHint = 'Копия (не сохранена)';
         } else {
           st.docUid = p.docUid || h.uid;
@@ -2285,6 +2311,7 @@
           st.docNumberTouched = true;
           st.docNumber = p.docNumber || '';
           st.docDate = p.docDate || new Date().toISOString().slice(0, 10);
+          st.factPaymentDate = p.factPaymentDate || h.factPaymentDate || '';
           st.editModeHint = 'Редактирование (' + (p.docNumber || '') + ')';
         }
 
