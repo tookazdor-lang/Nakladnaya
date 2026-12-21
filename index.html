@@ -29,6 +29,8 @@
     .btn-ghost:hover { background:#f8fafc; }
     .btn-del { background:transparent; color:#dc2626; padding:3px 6px; font-size:16px; }
     .btn-del:hover { background:#fee2e2; }
+    .btn-mini-add { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 9px; font-size:11.5px; border-radius:6px; font-weight:700; }
+    .btn-mini-add:hover { background:#dbeafe; }
 
     .workspace { display:grid; grid-template-columns:minmax(440px,1.08fr) minmax(460px,1.12fr); gap:14px; padding:14px; max-width:1700px; margin:0 auto; align-items:start; }
     @media (max-width:1120px) { .workspace { grid-template-columns:1fr; } }
@@ -51,9 +53,21 @@
     .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
     .grid-meta { display:grid; grid-template-columns:105px 136px 1fr; gap:8px; }
-    .grid-pay { display:grid; grid-template-columns:.9fr 1.15fr 1.25fr; gap:8px; }
-    @media (max-width:720px) { .grid-pay { grid-template-columns:1fr 1fr; } }
-    @media (max-width:600px) { .grid-2,.grid-3,.grid-meta,.grid-pay { grid-template-columns:1fr; } }
+    @media (max-width:600px) { .grid-2,.grid-3,.grid-meta { grid-template-columns:1fr; } }
+
+    /* Блок раздельной оплаты */
+    .pay-box { margin-top:9px; padding:8px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; }
+    .pay-box-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+    .pay-box-title { font-size:11px; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.03em; }
+    .pay-summary { font-size:11.5px; font-weight:600; color:#475569; font-variant-numeric:tabular-nums; margin-left:auto; }
+    .pay-summary.ok { color:#15803d; }
+    .pay-summary.warn { color:#b45309; }
+    .pay-summary.over { color:#b91c1c; }
+    .pay-rows { display:flex; flex-direction:column; gap:6px; }
+    .pay-row { display:grid; grid-template-columns:1.25fr .85fr 1.1fr 26px; gap:6px; align-items:end; }
+    .pay-row-num { font-size:10px; color:#64748b; display:block; margin-bottom:2px; font-weight:500; }
+    .pay-row .btn-del { height:31px; width:26px; justify-content:center; padding:0; }
+    @media (max-width:640px) { .pay-row { grid-template-columns:1fr 1fr; } .pay-row .btn-del { justify-self:end; } }
 
     .sklad2-bar { display:none; margin-top:8px; padding:7px 10px; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:7px; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
     .sklad2-bar.visible { display:flex; }
@@ -140,7 +154,9 @@
     .doc-kicker { font-size:6pt; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#64748b; margin-bottom:.3mm; }
     .doc-meta-val { font-size:9pt; font-weight:700; color:#000; line-height:1.2; word-break:break-word; }
     .doc-meta-val.muted-empty { color:#94a3b8; font-weight:500; }
-    .doc-pay-date { font-size:7.8pt; font-weight:600; color:#334155; white-space:nowrap; }
+    .doc-pay-date { font-size:7.6pt; font-weight:600; color:#334155; white-space:nowrap; }
+    .doc-pay-lines { display:flex; flex-direction:column; gap:.4mm; font-size:8pt; line-height:1.18; }
+    .doc-pay-lines > div { font-weight:700; font-variant-numeric:tabular-nums; }
 
     .doc-items-table { width:100%; border-collapse:collapse; border:1.5px solid #000; font-size:8pt; line-height:1.2; margin-bottom:1.8mm; }
     .doc-items-table.compact { font-size:7.3pt; line-height:1.15; }
@@ -213,7 +229,7 @@
     /* Модалки и архив */
     .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:100; display:none; align-items:center; justify-content:center; padding:14px; }
     .modal-backdrop.open { display:flex; }
-    .modal { background:#fff; border-radius:11px; width:100%; max-width:820px; max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.28); }
+    .modal { background:#fff; border-radius:11px; width:100%; max-width:840px; max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.28); }
     .modal-head { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; font-size:14.5px; }
     .modal-head-right { display:flex; align-items:center; gap:8px; }
     .hist-status { font-size:11.5px; font-weight:500; color:var(--muted); }
@@ -232,6 +248,8 @@
     .hist-row-info { flex:1 1 340px; min-width:0; }
     .hist-row-title { font-weight:700; font-size:13px; color:var(--text); }
     .hist-row-meta { font-size:11.5px; color:#64748b; margin-top:2px; }
+    .hist-row-pay { font-size:11.5px; color:#1e3a8a; background:#eff6ff; border-left:3px solid #60a5fa; padding:3px 7px; margin-top:5px; border-radius:0 4px 4px 0; word-break:break-word; }
+    .hist-row-pay .rem { color:#b45309; font-weight:700; }
     .hist-row-products { font-size:11.5px; color:#334155; background:#f8fafc; border-left:3px solid #cbd5e1; padding:3px 7px; margin-top:5px; border-radius:0 4px 4px 0; word-break:break-word; }
     .hist-row-actions { display:flex; gap:6px; flex-shrink:0; }
     mark.hl { background:#fef08a; color:#0f172a; padding:0 2px; border-radius:2px; font-weight:700; }
@@ -315,23 +333,18 @@
             <input type="text" id="buyerPhone" oninput="renderPreview()" />
           </div>
         </div>
-        <div class="grid-pay">
-          <div>
-            <label id="accountRefLabel">Номер счета №</label>
-            <input type="text" id="accountRef" oninput="renderPreview()" />
+        <div>
+          <label id="accountRefLabel">Номер счета №</label>
+          <input type="text" id="accountRef" oninput="renderPreview()" />
+        </div>
+
+        <div class="pay-box">
+          <div class="pay-box-head">
+            <span class="pay-box-title">Факт оплаты</span>
+            <span class="pay-summary" id="paySummary"></span>
+            <button type="button" class="btn-mini-add" onclick="addPaymentRow()">+ Оплата</button>
           </div>
-          <div>
-            <label>Способ оплаты</label>
-            <div class="combo-wrap" id="paymentMethodCombo">
-              <input type="text" id="paymentMethod" autocomplete="off" />
-              <button type="button" class="combo-toggle" title="Открыть список" tabindex="-1">▾</button>
-              <div class="combo-menu" id="paymentMethodMenu"></div>
-            </div>
-          </div>
-          <div>
-            <label>Дата факт оплаты</label>
-            <input type="date" id="factPaymentDate" oninput="renderPreview()" />
-          </div>
+          <div class="pay-rows" id="paymentsContainer"></div>
         </div>
       </div>
 
@@ -484,7 +497,7 @@
             <button class="hist-chip" data-filter="return" onclick="setHistoryFilter('return')">Возвратная</button>
           </div>
           <div class="hist-search-wrap">
-            <input type="text" id="histSearch" placeholder="Поиск: №, клиент, телефон, менеджер или название товара..." autocomplete="off" oninput="onHistorySearchInput()" />
+            <input type="text" id="histSearch" placeholder="Поиск: №, клиент, телефон, менеджер, оплата, дата или товар..." autocomplete="off" oninput="onHistorySearchInput()" />
             <button type="button" class="hist-clear-btn" id="histClearBtn" title="Очистить" onclick="clearHistorySearch()">×</button>
           </div>
         </div>
@@ -503,7 +516,7 @@
     // ВСТАВЬТЕ СЮДА ССЫЛКУ ВЕБ-ПРИЛОЖЕНИЯ ИЗ APPS SCRIPT (ДОЛЖНА ЗАКАНЧИВАТЬСЯ НА /exec)
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbykm2yE_2E8HnBxuVYso95Urfdu2yXf7gBKr7lDLN-kIlBKtfl3ghwYSmaN7a4VYgu8sQ/exec';
 
-    const HISTORY_CACHE_KEY = 'rn_history_cache_v2';
+    const HISTORY_CACHE_KEY = 'rn_history_cache_v3';
     const HISTORY_PAGE_SIZE = 50;
     const RU_MONTHS = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
     const WAREHOUSE_HEAD = 'С. Богуспаев';
@@ -525,9 +538,8 @@
       return: { label: 'Возвратная', chip: 'ВОЗВРАТ',   docPrefix: 'Возвратная накладная', accountLbl: 'Основание / Причина возврата', defaultWh: 'Склад' }
     };
 
-    function defaultNumForType(type) {
-      return type === 'temp' ? 'ВР-001' : '001';
-    }
+    function defaultNumForType(type) { return type === 'temp' ? 'ВР-001' : '001'; }
+    function makeEmptyPayment() { return { method: '', amount: '', factDate: '' }; }
 
     function makeEmptyTabState(type, initialManager) {
       return {
@@ -536,7 +548,7 @@
         docDate: new Date().toISOString().slice(0, 10),
         manager: initialManager || '',
         buyer: '', buyerPhone: '', accountRef: '',
-        paymentMethod: '', factPaymentDate: '',
+        payments: [makeEmptyPayment()],
         showPriceCol: true, groupByTech: true,
         showBoughtFrom: false, showLabel: true,
         labelRecipient: '', labelPhone: '', labelAddress: '',
@@ -550,7 +562,7 @@
     let NEXT_NUMBERS = { sklad: '001', sklad2: '001', temp: 'ВР-001', return: '001' };
     let DOC_TYPE = 'sklad', DOC_UID = null, IS_SAVED_EDIT = false;
     let IS_SAVING = { sklad: false, sklad2: false, temp: false, return: false };
-    let CART = [], TAB_STATES = {}, LAST_MATCHES = [], FOCUSED_IDX = -1;
+    let CART = [], PAYMENTS = [makeEmptyPayment()], TAB_STATES = {}, LAST_MATCHES = [], FOCUSED_IDX = -1;
 
     let HISTORY_ALL = [], HISTORY_TOTAL_ROWS = 0, HISTORY_UPDATED_AT = '';
     let HISTORY_FILTER = 'all', HISTORY_LOADED_FROM_SERVER = false;
@@ -579,8 +591,7 @@
       st.buyer = document.getElementById('buyer').value;
       st.buyerPhone = document.getElementById('buyerPhone').value;
       st.accountRef = document.getElementById('accountRef').value;
-      st.paymentMethod = document.getElementById('paymentMethod').value;
-      st.factPaymentDate = document.getElementById('factPaymentDate').value;
+      st.payments = PAYMENTS;
       st.showPriceCol = document.getElementById('showPriceCol').checked;
       st.groupByTech = document.getElementById('groupByTech').checked;
       st.showBoughtFrom = document.getElementById('showBoughtFrom').checked;
@@ -600,6 +611,9 @@
       DOC_UID = st.docUid;
       IS_SAVED_EDIT = st.isSavedEdit;
       CART = st.cart;
+      if (!Array.isArray(st.payments) || !st.payments.length) st.payments = [makeEmptyPayment()];
+      PAYMENTS = st.payments;
+
       if (!st.isSavedEdit && !st.docNumberTouched) {
         st.docNumber = NEXT_NUMBERS[type] || defaultNumForType(type);
       }
@@ -610,8 +624,6 @@
       document.getElementById('buyer').value = st.buyer || '';
       document.getElementById('buyerPhone').value = st.buyerPhone || '';
       document.getElementById('accountRef').value = st.accountRef || '';
-      document.getElementById('paymentMethod').value = st.paymentMethod || '';
-      document.getElementById('factPaymentDate').value = st.factPaymentDate || '';
       document.getElementById('showPriceCol').checked = st.showPriceCol !== false;
       document.getElementById('groupByTech').checked = st.groupByTech !== false;
       document.getElementById('showBoughtFrom').checked = !!st.showBoughtFrom;
@@ -678,7 +690,7 @@
       return rn_parseResponse(res);
     }
 
-    /* --- Справочники, цены строго целыми числами, группировка --- */
+    /* --- Справочники, цены строго целыми, группировка --- */
     function getManagersList() {
       return (SETTINGS.managers || '').split(',').map(s => s.trim()).filter(Boolean);
     }
@@ -696,13 +708,8 @@
         });
     }
 
-    function normalizeUnit(u) {
-      return /ком|к-т|^кт\.?$/.test(String(u || '').toLowerCase().trim()) ? 'комп' : 'шт';
-    }
-
-    function normalizeSearch(s) {
-      return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е');
-    }
+    function normalizeUnit(u) { return /ком|к-т|^кт\.?$/.test(String(u || '').toLowerCase().trim()) ? 'комп' : 'шт'; }
+    function normalizeSearch(s) { return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е'); }
 
     function normalizeGroupKey(val) {
       const s = String(val || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
@@ -712,23 +719,17 @@
 
     function getGroupedRows(rows, groupTech) {
       if (!groupTech) return rows.slice();
-      const order = [];
-      const buckets = {};
-      const empty = [];
+      const order = [], buckets = {}, empty = [];
       for (let i = 0; i < rows.length; i++) {
         const key = normalizeGroupKey(rows[i].tech);
-        if (!key) {
-          empty.push(rows[i]);
-        } else {
+        if (!key) empty.push(rows[i]);
+        else {
           if (!buckets[key]) { buckets[key] = []; order.push(key); }
           buckets[key].push(rows[i]);
         }
       }
       const out = [];
-      for (let i = 0; i < order.length; i++) {
-        const b = buckets[order[i]];
-        for (let j = 0; j < b.length; j++) out.push(b[j]);
-      }
+      for (let i = 0; i < order.length; i++) out.push.apply(out, buckets[order[i]]);
       return out.concat(empty);
     }
 
@@ -755,27 +756,15 @@
       renderPreview();
     }
 
-    function fmtQty(n) {
-      return String(Math.round(Number(n) || 0));
-    }
+    function fmtQty(n) { return String(Math.round(Number(n) || 0)); }
 
     function parsePriceNum(val) {
-      if (typeof val === 'number') {
-        return isNaN(val) ? null : Math.round(val);
-      }
-      let s = String(val == null ? '' : val)
-        .replace(/\u00A0/g, '')
-        .replace(/\s+/g, '')
-        .replace(/₸|тг\.?/gi, '')
-        .trim();
+      if (typeof val === 'number') return isNaN(val) ? null : Math.round(val);
+      let s = String(val == null ? '' : val).replace(/\u00A0/g, '').replace(/\s+/g, '').replace(/₸|тг\.?/gi, '').trim();
       if (!s) return null;
-      const lastComma = s.lastIndexOf(',');
-      const lastDot = s.lastIndexOf('.');
-      if (lastComma !== -1 && lastDot !== -1) {
-        s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-      } else if (lastComma !== -1) {
-        s = s.replace(',', '.');
-      }
+      const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+      if (lc !== -1 && ld !== -1) s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      else if (lc !== -1) s = s.replace(',', '.');
       if (!/^\d+(\.\d+)?$/.test(s)) return null;
       const n = parseFloat(s);
       return isNaN(n) ? null : Math.round(n);
@@ -787,28 +776,178 @@
       return parsed !== null ? String(parsed) : String(val).trim();
     }
 
-    function fmtMoney(n) {
-      return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    }
-
-    function fmtPriceCell(val) {
-      const parsed = parsePriceNum(val);
-      return parsed !== null ? fmtMoney(parsed) : String(val == null ? '' : val).trim();
-    }
-
-    function calcLineSum(row) {
-      const price = parsePriceNum(row.priceNote);
-      if (price === null) return null;
-      return price * Math.round(Number(row.qty) || 0);
-    }
-
+    function fmtMoney(n) { return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+    function fmtPriceCell(val) { const p = parsePriceNum(val); return p !== null ? fmtMoney(p) : String(val == null ? '' : val).trim(); }
+    function calcLineSum(row) { const p = parsePriceNum(row.priceNote); return p === null ? null : p * Math.round(Number(row.qty) || 0); }
     function calcOrderTotal() {
       let total = 0, hasAny = false;
-      CART.forEach(r => {
-        const s = calcLineSum(r);
-        if (s !== null) { total += s; hasAny = true; }
-      });
+      CART.forEach(r => { const s = calcLineSum(r); if (s !== null) { total += s; hasAny = true; } });
       return { hasAny: hasAny, total: Math.round(total) };
+    }
+
+    /* --- Раздельные оплаты --- */
+    function fmtShortDate(iso) {
+      const s = String(iso || '').trim();
+      return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('.') : s;
+    }
+
+    function getFilledPayments(list) {
+      return (list || []).filter(p => {
+        if (!p) return false;
+        return String(p.method || '').trim() || parsePriceNum(p.amount) !== null || String(p.factDate || '').trim();
+      }).map(p => {
+        const pn = parsePriceNum(p.amount);
+        return {
+          method: String(p.method || '').trim(),
+          amount: pn !== null ? String(pn) : '',
+          factDate: String(p.factDate || '').trim()
+        };
+      });
+    }
+
+    function calcPaidTotal(list) {
+      let sum = 0, hasAny = false;
+      (list || []).forEach(p => {
+        const amt = parsePriceNum(p && p.amount);
+        if (amt !== null) { sum += amt; hasAny = true; }
+      });
+      return { hasAny: hasAny, total: Math.round(sum) };
+    }
+
+    function summarizePaymentsObj(list) {
+      const filled = getFilledPayments(list);
+      const methods = [], mSeen = {}, dates = [], dSeen = {}, details = [];
+      let paidSum = 0, hasAmt = false;
+      filled.forEach(p => {
+        if (p.method && !mSeen[p.method.toLowerCase()]) { mSeen[p.method.toLowerCase()] = true; methods.push(p.method); }
+        if (p.factDate && !dSeen[p.factDate]) { dSeen[p.factDate] = true; dates.push(p.factDate); }
+        const tail = [];
+        if (p.amount && /^\d+$/.test(p.amount)) { const ai = parseInt(p.amount, 10); paidSum += ai; hasAmt = true; tail.push(fmtMoney(ai) + ' ₸'); }
+        if (p.factDate) tail.push('(' + p.factDate + ')');
+        if (p.method && tail.length) details.push(p.method + ': ' + tail.join(' '));
+        else if (p.method) details.push(p.method);
+        else details.push(tail.join(' '));
+      });
+      return {
+        payments: filled,
+        methodStr: methods.join(' + '),
+        dateStr: dates.join('; '),
+        detailsStr: details.join(' | '),
+        paidTotal: hasAmt ? Math.round(paidSum) : null
+      };
+    }
+
+    function parsePaymentsFromDetails(detailsStr, fallbackMethod, fallbackDate) {
+      const raw = String(detailsStr || '').trim();
+      if (raw) {
+        const out = [];
+        raw.split('|').forEach(part => {
+          let s = part.trim();
+          if (!s) return;
+          let factDate = '';
+          const dm = s.match(/\(([^)]+)\)/);
+          if (dm) { factDate = dm[1].trim(); s = s.replace(dm[0], ' ').trim(); }
+          let amount = '';
+          const am = s.match(/(\d[\d\s\u00A0]*)\s*(?:₸|тг\.?)/i);
+          if (am) { amount = am[1].replace(/[^\d]/g, ''); s = s.replace(am[0], ' ').trim(); }
+          const method = s.replace(/[:\s]+$/, '').replace(/\s+/g, ' ').trim();
+          if (method || amount || factDate) out.push({ method, amount, factDate });
+        });
+        if (out.length) return out;
+      }
+      const fm = String(fallbackMethod || '').trim();
+      const fd = String(fallbackDate || '').trim();
+      return (fm || fd) ? [{ method: fm, amount: '', factDate: fd }] : [];
+    }
+
+    function updatePaySummaryBar() {
+      const el = document.getElementById('paySummary');
+      if (!el) return;
+      const ord = calcOrderTotal();
+      const paid = calcPaidTotal(PAYMENTS);
+      el.className = 'pay-summary';
+      if (!paid.hasAny) {
+        el.textContent = ord.hasAny ? ('К оплате: ' + fmtMoney(ord.total) + ' ₸') : '';
+        return;
+      }
+      if (!ord.hasAny) {
+        el.textContent = 'Оплачено: ' + fmtMoney(paid.total) + ' ₸';
+        return;
+      }
+      const diff = ord.total - paid.total;
+      if (diff === 0) {
+        el.classList.add('ok');
+        el.textContent = 'Оплачено полностью: ' + fmtMoney(paid.total) + ' ₸ ✓';
+      } else if (diff > 0) {
+        el.classList.add('warn');
+        el.textContent = 'Оплачено: ' + fmtMoney(paid.total) + ' ₸ · ост. ' + fmtMoney(diff) + ' ₸';
+      } else {
+        el.classList.add('over');
+        el.textContent = 'Оплачено: ' + fmtMoney(paid.total) + ' ₸ (переплата ' + fmtMoney(-diff) + ' ₸)';
+      }
+    }
+
+    function renderPayments() {
+      const box = document.getElementById('paymentsContainer');
+      if (!box) return;
+      if (!PAYMENTS.length) PAYMENTS.push(makeEmptyPayment());
+      box.innerHTML = PAYMENTS.map((p, i) => `
+        <div class="pay-row">
+          <div>
+            ${i === 0 ? '<span class="pay-row-num">Способ оплаты</span>' : ''}
+            <div class="combo-wrap" data-pay-idx="${i}">
+              <input type="text" class="pay-combo-input" autocomplete="off" placeholder="Способ оплаты" value="${escAttr(p.method || '')}" oninput="updatePayment(${i},'method',this.value)" />
+              <button type="button" class="combo-toggle pay-combo-toggle" title="Открыть список" tabindex="-1">▾</button>
+              <div class="combo-menu"></div>
+            </div>
+          </div>
+          <div>
+            ${i === 0 ? '<span class="pay-row-num">Сумма, ₸</span>' : ''}
+            <input type="text" placeholder="Сумма" value="${escAttr(normalizePriceInput(p.amount))}" oninput="updatePayment(${i},'amount',this.value)" onblur="normalizePaymentAmountField(${i},this)" />
+          </div>
+          <div>
+            ${i === 0 ? '<span class="pay-row-num">Дата факт оплаты</span>' : ''}
+            <input type="date" value="${escAttr(p.factDate || '')}" oninput="updatePayment(${i},'factDate',this.value)" />
+          </div>
+          <button type="button" class="btn-del" title="${PAYMENTS.length > 1 ? 'Удалить оплату' : 'Очистить'}" onclick="removePaymentRow(${i})">×</button>
+        </div>
+      `).join('');
+      updatePaySummaryBar();
+    }
+
+    function addPaymentRow() {
+      const ord = calcOrderTotal();
+      const paid = calcPaidTotal(PAYMENTS);
+      const prefillAmt = (ord.hasAny && paid.hasAny && paid.total < ord.total) ? String(ord.total - paid.total) : '';
+      PAYMENTS.push({ method: '', amount: prefillAmt, factDate: '' });
+      renderPayments();
+      renderPreview();
+      const inputs = document.querySelectorAll('#paymentsContainer .pay-combo-input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+
+    function removePaymentRow(idx) {
+      if (PAYMENTS.length <= 1) PAYMENTS[0] = makeEmptyPayment();
+      else PAYMENTS.splice(idx, 1);
+      renderPayments();
+      renderPreview();
+    }
+
+    function updatePayment(idx, field, val) {
+      if (!PAYMENTS[idx]) return;
+      PAYMENTS[idx][field] = val;
+      if (field === 'amount') updatePaySummaryBar();
+      renderPreview();
+    }
+
+    function normalizePaymentAmountField(idx, inputEl) {
+      if (!PAYMENTS[idx]) return;
+      const clean = normalizePriceInput(inputEl.value);
+      const safe = /^\d+$/.test(clean) ? clean : '';
+      if (safe !== String(inputEl.value)) inputEl.value = safe;
+      PAYMENTS[idx].amount = safe;
+      updatePaySummaryBar();
+      renderPreview();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -816,8 +955,8 @@
       loadHistoryFromLocalCache();
       bindHistoryEvents();
       initStaticCombo('managerCombo', 'manager', 'managerMenu', getManagersList, () => { saveLastManager(); renderPreview(); });
-      initStaticCombo('paymentMethodCombo', 'paymentMethod', 'paymentMethodMenu', () => PAYMENT_METHODS, renderPreview);
       initStaticCombo('carrierCombo', 'labelCarrier', 'carrierMenu', () => CARRIERS, renderPreview);
+      bindPaymentCombos();
       bindCartBoughtFromCombos();
       document.addEventListener('click', e => { if (!e.target.closest('.combo-wrap')) closeAllComboMenus(); });
       const savedOrient = localStorage.getItem('rn_orientation') || 'landscape';
@@ -878,18 +1017,18 @@
       });
     }
 
-    function bindCartBoughtFromCombos() {
-      const box = document.getElementById('cartContainer');
+    function bindDelegatedCombo(containerId, inputCls, toggleCls, dataAttr, getOptions, onSelect) {
+      const box = document.getElementById(containerId);
       const openMenu = (wrap, filterQuery) => {
         const menu = wrap.querySelector('.combo-menu');
         const input = wrap.querySelector('input');
         if (!menu || !input) return;
         closeAllComboMenus(menu);
-        menu.innerHTML = buildComboMenuHtml(getBoughtFromList(), input.value, filterQuery);
+        menu.innerHTML = buildComboMenuHtml(getOptions(), input.value, filterQuery);
         menu.classList.add('open');
       };
       box.addEventListener('click', e => {
-        const btn = e.target.closest('.bf-combo-toggle');
+        const btn = e.target.closest('.' + toggleCls);
         if (btn) {
           e.preventDefault(); e.stopPropagation();
           const wrap = btn.closest('.combo-wrap');
@@ -898,20 +1037,20 @@
           else openMenu(wrap, '');
           return;
         }
-        const inp = e.target.closest('.bf-combo-input');
+        const inp = e.target.closest('.' + inputCls);
         if (inp) openMenu(inp.closest('.combo-wrap'), '');
       });
       box.addEventListener('focusin', e => {
-        const inp = e.target.closest('.bf-combo-input');
+        const inp = e.target.closest('.' + inputCls);
         if (inp) openMenu(inp.closest('.combo-wrap'), '');
       });
       box.addEventListener('input', e => {
-        const inp = e.target.closest('.bf-combo-input');
+        const inp = e.target.closest('.' + inputCls);
         if (inp) openMenu(inp.closest('.combo-wrap'), inp.value);
       });
       box.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          const inp = e.target.closest('.bf-combo-input');
+          const inp = e.target.closest('.' + inputCls);
           if (inp) inp.closest('.combo-wrap').querySelector('.combo-menu').classList.remove('open');
         }
       });
@@ -919,31 +1058,33 @@
         const opt = e.target.closest('.combo-opt');
         if (!opt) return;
         const wrap = opt.closest('.combo-wrap');
-        if (!wrap || wrap.dataset.bfIdx === undefined) return;
+        if (!wrap || wrap.dataset[dataAttr] === undefined) return;
         e.preventDefault();
-        const idx = parseInt(wrap.dataset.bfIdx, 10);
+        const idx = parseInt(wrap.dataset[dataAttr], 10);
         wrap.querySelector('input').value = opt.dataset.val;
         wrap.querySelector('.combo-menu').classList.remove('open');
-        updateRow(idx, 'boughtFrom', opt.dataset.val);
+        onSelect(idx, opt.dataset.val);
       });
     }
 
-    /* --- Каталог (с мгновенным приведением цен к целым числам) --- */
+    function bindPaymentCombos() {
+      bindDelegatedCombo('paymentsContainer', 'pay-combo-input', 'pay-combo-toggle', 'payIdx', () => PAYMENT_METHODS, (i, v) => updatePayment(i, 'method', v));
+    }
+
+    function bindCartBoughtFromCombos() {
+      bindDelegatedCombo('cartContainer', 'bf-combo-input', 'bf-combo-toggle', 'bfIdx', getBoughtFromList, (i, v) => updateRow(i, 'boughtFrom', v));
+    }
+
+    /* --- Каталог --- */
     function loadCatalog(forceRefresh) {
       const badge = document.getElementById('catalogStatus');
       badge.textContent = forceRefresh ? 'Обновляю прайс...' : 'Загрузка прайса...';
       rn_apiGet('init', { force: forceRefresh ? '1' : '0' })
         .then(res => {
           CATALOG = (res.catalog || []).map(item => [
-            String(item[0] || ''),
-            String(item[1] || ''),
-            String(item[2] || ''),
-            String(item[3] || 'шт'),
-            Number(item[4]) || 0,
-            Number(item[5]) || 0,
-            parsePriceNum(item[6]) || 0,
-            parsePriceNum(item[7]) || 0,
-            parsePriceNum(item[8]) || 0,
+            String(item[0] || ''), String(item[1] || ''), String(item[2] || ''), String(item[3] || 'шт'),
+            Number(item[4]) || 0, Number(item[5]) || 0,
+            parsePriceNum(item[6]) || 0, parsePriceNum(item[7]) || 0, parsePriceNum(item[8]) || 0,
             String(item[9] || '').trim()
           ]);
           CATALOG_INDEX = CATALOG.map(item => ({
@@ -957,9 +1098,7 @@
               if (!st.isSavedEdit && !st.docNumberTouched) st.docNumber = NEXT_NUMBERS[t] || defaultNumForType(t);
             });
             const curSt = TAB_STATES[DOC_TYPE];
-            if (curSt && !curSt.isSavedEdit && !curSt.docNumberTouched) {
-              document.getElementById('docNumber').value = curSt.docNumber;
-            }
+            if (curSt && !curSt.isSavedEdit && !curSt.docNumberTouched) document.getElementById('docNumber').value = curSt.docNumber;
           }
           badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + res.updatedAt + ')';
           renderPreview();
@@ -977,6 +1116,7 @@
       DOC_TYPE = TYPE_META[type] ? type : 'sklad';
       applyActiveTabChrome();
       loadTabState(DOC_TYPE);
+      renderPayments();
       renderCart();
       renderPreview();
     }
@@ -1057,9 +1197,7 @@
         const it = CATALOG[catIdx];
         const price = parsePriceNum(it[8] || it[7] || it[6] || 0) || 0;
         const unit = normalizeUnit(it[3]);
-        const stockHtml = it[4] > 0
-          ? `<span class="stock-ok">Ост: ${fmtQty(it[4])} ${unit}</span>`
-          : `<span class="stock-zero">Ост: 0</span>`;
+        const stockHtml = it[4] > 0 ? `<span class="stock-ok">Ост: ${fmtQty(it[4])} ${unit}</span>` : `<span class="stock-zero">Ост: 0</span>`;
         const grp = String(it[9] || '').trim() || detectTech(it[1], it[2]);
         return `<div class="sr-item ${i === FOCUSED_IDX ? 'focused' : ''}" onclick="addFromCatalog(${catIdx})">
           <div>
@@ -1080,11 +1218,9 @@
       if (!it) return;
       const roundedPrice = parsePriceNum(it[8] || it[7] || it[6] || 0) || 0;
       const existing = CART.find(r => r.code && r.code === it[0] && r.name === it[1]);
-      if (existing) {
-        existing.qty = Math.round(Number(existing.qty) || 0) + 1;
-      } else {
-        const sheetGroup = String(it[9] || '').trim();
-        const techVal = sheetGroup || detectTech(it[1], it[2]);
+      if (existing) existing.qty = Math.round(Number(existing.qty) || 0) + 1;
+      else {
+        const techVal = String(it[9] || '').trim() || detectTech(it[1], it[2]);
         const newRow = {
           code: it[0], tech: techVal, name: it[1], catNum: it[2],
           qty: 1, unit: normalizeUnit(it[3]), warehouse: TYPE_META[DOC_TYPE].defaultWh,
@@ -1100,9 +1236,7 @@
           }
           if (insertAt !== -1) CART.splice(insertAt, 0, newRow);
           else CART.push(newRow);
-        } else {
-          CART.push(newRow);
-        }
+        } else CART.push(newRow);
       }
       const input = document.getElementById('searchInput');
       input.value = '';
@@ -1143,10 +1277,7 @@
       else CART[idx][field] = val;
       if (field === 'qty' || field === 'priceNote') {
         const sumEl = document.getElementById('rowSum_' + idx);
-        if (sumEl) {
-          const lineSum = calcLineSum(CART[idx]);
-          sumEl.textContent = lineSum !== null ? fmtMoney(lineSum) + ' ₸' : '—';
-        }
+        if (sumEl) { const ls = calcLineSum(CART[idx]); sumEl.textContent = ls !== null ? fmtMoney(ls) + ' ₸' : '—'; }
         updateCartSummaryBar();
       }
       renderPreview();
@@ -1158,10 +1289,7 @@
       if (clean !== String(inputEl.value)) inputEl.value = clean;
       CART[idx].priceNote = clean;
       const sumEl = document.getElementById('rowSum_' + idx);
-      if (sumEl) {
-        const lineSum = calcLineSum(CART[idx]);
-        sumEl.textContent = lineSum !== null ? fmtMoney(lineSum) + ' ₸' : '—';
-      }
+      if (sumEl) { const ls = calcLineSum(CART[idx]); sumEl.textContent = ls !== null ? fmtMoney(ls) + ' ₸' : '—'; }
       updateCartSummaryBar();
       renderPreview();
     }
@@ -1178,10 +1306,7 @@
       updateCartSummaryBar();
       document.getElementById('sklad2CartBar').classList.toggle('visible', isSklad2);
       document.getElementById('btnApplyBfAll').style.display = (isSklad2 && CART.length > 1) ? 'inline-flex' : 'none';
-      if (!CART.length) {
-        box.innerHTML = '<div class="empty-cart">Найдите запчасть выше или нажмите «+ Своя позиция»</div>';
-        return;
-      }
+      if (!CART.length) { box.innerHTML = '<div class="empty-cart">Найдите запчасть выше или нажмите «+ Своя позиция»</div>'; return; }
       box.innerHTML = CART.map((r, i) => {
         const u = normalizeUnit(r.unit);
         const lineSum = calcLineSum(r);
@@ -1218,28 +1343,43 @@
     function formatRuDate(iso) {
       if (!iso) return '';
       const p = iso.split('-');
-      if (p.length !== 3) return iso;
-      return `${String(parseInt(p[2], 10)).padStart(2, '0')} ${RU_MONTHS[parseInt(p[1], 10) - 1] || ''} ${p[0]} года`;
+      return p.length !== 3 ? iso : `${String(parseInt(p[2], 10)).padStart(2, '0')} ${RU_MONTHS[parseInt(p[1], 10) - 1] || ''} ${p[0]} года`;
     }
 
-    function calcTotalWeight() {
-      return CART.reduce((s, r) => s + (Number(r.weight) || 0) * (Number(r.qty) || 0), 0);
-    }
+    function calcTotalWeight() { return CART.reduce((s, r) => s + (Number(r.weight) || 0) * (Number(r.qty) || 0), 0); }
 
     function calcQtyBreakdown() {
       let pcs = 0, sets = 0;
-      CART.forEach(r => {
-        const q = Math.round(Number(r.qty) || 0);
-        if (normalizeUnit(r.unit) === 'комп') sets += q;
-        else pcs += q;
-      });
+      CART.forEach(r => { const q = Math.round(Number(r.qty) || 0); if (normalizeUnit(r.unit) === 'комп') sets += q; else pcs += q; });
       const parts = [];
       if (pcs > 0) parts.push(`${pcs} шт`);
       if (sets > 0) parts.push(`${sets} комп`);
       return parts.join(', ');
     }
 
+    function buildPayPrintHtml(list) {
+      const filled = getFilledPayments(list);
+      if (!filled.length) return { empty: true, html: '—' };
+      if (filled.length === 1) {
+        const p = filled[0];
+        const parts = [];
+        if (p.method) parts.push(esc(p.method));
+        if (p.amount) parts.push(esc(fmtMoney(p.amount)) + ' ₸');
+        if (p.factDate) parts.push(`<span class="doc-pay-date">${p.method || p.amount ? '· ' : ''}факт опл. ${esc(fmtShortDate(p.factDate))}</span>`);
+        return { empty: false, html: parts.join(' · ').replace('· <span', '<span') };
+      }
+      const lines = filled.map(p => {
+        const parts = [];
+        if (p.method) parts.push(esc(p.method));
+        if (p.amount) parts.push(esc(fmtMoney(p.amount)) + ' ₸');
+        if (p.factDate) parts.push(`<span class="doc-pay-date">${esc(fmtShortDate(p.factDate))}</span>`);
+        return `<div>${parts.join(' · ')}</div>`;
+      }).join('');
+      return { empty: false, html: `<div class="doc-pay-lines">${lines}</div>` };
+    }
+
     function renderPreview() {
+      updatePaySummaryBar();
       const meta = TYPE_META[DOC_TYPE];
       let cleanNum = (document.getElementById('docNumber').value || '').trim() || defaultNumForType(DOC_TYPE);
       if (DOC_TYPE === 'temp' && !/^вр-/i.test(cleanNum)) cleanNum = 'ВР-' + cleanNum;
@@ -1251,13 +1391,7 @@
       const buyerDisplay = [buyer, buyerPhone].filter(Boolean).join(' · ');
       const manager = document.getElementById('manager').value.trim();
       const accountRef = document.getElementById('accountRef').value.trim();
-      const paymentMethod = document.getElementById('paymentMethod').value.trim();
-      const factPaymentDateRaw = document.getElementById('factPaymentDate').value;
-      const factPaymentDateShort = factPaymentDateRaw ? factPaymentDateRaw.split('-').reverse().join('.') : '';
-      let payDisplayHtml = '—';
-      if (paymentMethod && factPaymentDateShort) payDisplayHtml = `${esc(paymentMethod)} <span class="doc-pay-date">· факт опл. ${esc(factPaymentDateShort)}</span>`;
-      else if (paymentMethod) payDisplayHtml = esc(paymentMethod);
-      else if (factPaymentDateShort) payDisplayHtml = `Факт опл. ${esc(factPaymentDateShort)}`;
+      const payInfo = buildPayPrintHtml(PAYMENTS);
 
       const showBoughtFrom = DOC_TYPE === 'sklad2' && document.getElementById('showBoughtFrom').checked;
       const showPrice = document.getElementById('showPriceCol').checked;
@@ -1265,13 +1399,8 @@
       const showLabel = document.getElementById('showLabel').checked;
 
       const displayRows = getGroupedRows(CART, groupTech);
-      const techSpan = groupTech
-        ? calcVerticalSpans(displayRows, r => normalizeGroupKey(r.tech))
-        : new Array(displayRows.length).fill(1);
-      const bfSpan = showBoughtFrom
-        ? calcVerticalSpans(displayRows, r => String(r.boughtFrom || '').trim().toLowerCase())
-        : new Array(displayRows.length).fill(1);
-
+      const techSpan = groupTech ? calcVerticalSpans(displayRows, r => normalizeGroupKey(r.tech)) : new Array(displayRows.length).fill(1);
+      const bfSpan = showBoughtFrom ? calcVerticalSpans(displayRows, r => String(r.boughtFrom || '').trim().toLowerCase()) : new Array(displayRows.length).fill(1);
       const tableClasses = [displayRows.length >= 6 ? 'compact' : '', showBoughtFrom ? 'has-bf' : ''].filter(Boolean).join(' ');
       const colCount = 6 + (showBoughtFrom ? 1 : 0) + (showPrice ? 2 : 0);
       const ord = calcOrderTotal();
@@ -1353,7 +1482,7 @@
             <div class="doc-meta-cell cell-br"><div class="doc-kicker">Покупатель</div><div class="doc-meta-val ${buyerDisplay ? '' : 'muted-empty'}">${esc(buyerDisplay || '—')}</div></div>
             <div class="doc-meta-cell cell-b"><div class="doc-kicker">Менеджер</div><div class="doc-meta-val ${manager ? '' : 'muted-empty'}">${esc(manager || '—')}</div></div>
             <div class="doc-meta-cell cell-r"><div class="doc-kicker">${DOC_TYPE === 'return' ? 'Основание / причина возврата' : 'Номер счета №'}</div><div class="doc-meta-val ${accountRef ? '' : 'muted-empty'}">${esc(accountRef || '—')}</div></div>
-            <div class="doc-meta-cell"><div class="doc-kicker">Способ оплаты</div><div class="doc-meta-val ${(paymentMethod || factPaymentDateShort) ? '' : 'muted-empty'}">${payDisplayHtml}</div></div>
+            <div class="doc-meta-cell"><div class="doc-kicker">Способ и факт оплаты</div><div class="doc-meta-val ${payInfo.empty ? 'muted-empty' : ''}">${payInfo.html}</div></div>
           </div>
         </div>
 
@@ -1390,6 +1519,7 @@
     function buildPayload() {
       saveCurrentTabState();
       const ord = calcOrderTotal();
+      const paySum = summarizePaymentsObj(PAYMENTS);
       const groupTech = document.getElementById('groupByTech').checked;
       return {
         docUid: DOC_UID,
@@ -1401,8 +1531,10 @@
         manager: document.getElementById('manager').value.trim(),
         warehouseHead: WAREHOUSE_HEAD,
         accountRef: document.getElementById('accountRef').value.trim(),
-        paymentMethod: document.getElementById('paymentMethod').value.trim(),
-        factPaymentDate: document.getElementById('factPaymentDate').value,
+        paymentMethod: paySum.methodStr,
+        factPaymentDate: paySum.dateStr,
+        payments: paySum.payments,
+        paidTotal: paySum.paidTotal,
         showBoughtFrom: document.getElementById('showBoughtFrom').checked,
         groupByTech: groupTech,
         labelRecipient: document.getElementById('labelRecipient').value.trim(),
@@ -1416,12 +1548,8 @@
         showPrice: document.getElementById('showPriceCol').checked,
         showLabel: document.getElementById('showLabel').checked,
         items: getGroupedRows(CART, groupTech).map(r => ({
-          code: r.code || '',
-          tech: r.tech || '',
-          name: r.name || '',
-          catNum: r.catNum || '',
-          qty: Math.round(Number(r.qty) || 0),
-          unit: normalizeUnit(r.unit),
+          code: r.code || '', tech: r.tech || '', name: r.name || '', catNum: r.catNum || '',
+          qty: Math.round(Number(r.qty) || 0), unit: normalizeUnit(r.unit),
           warehouse: r.warehouse || TYPE_META[DOC_TYPE].defaultWh,
           boughtFrom: String(r.boughtFrom || '').trim(),
           weight: Number(r.weight) || 0,
@@ -1490,19 +1618,45 @@
     function resetDoc() {
       TAB_STATES[DOC_TYPE] = makeEmptyTabState(DOC_TYPE, document.getElementById('manager').value);
       loadTabState(DOC_TYPE);
+      renderPayments();
       renderCart();
       renderPreview();
       showToast('Создана новая накладная');
     }
 
-    /* --- Быстрый архив с поиском по товарам --- */
+    /* --- Быстрый архив с раздельными оплатами и поиском по товарам --- */
     function decorateHistoryItem(h) {
-      const dateRev = h.docDate ? String(h.docDate).split('-').reverse().join('.') : '';
-      const payRev = h.factPaymentDate ? String(h.factPaymentDate).split('-').reverse().join('.') : '';
       if (h.orderTotal !== null && h.orderTotal !== undefined && !isNaN(Number(h.orderTotal))) {
         h.orderTotal = Math.round(Number(h.orderTotal));
       }
-      h._search = normalizeSearch([h.typeLabel, h.docNumber, h.docDate, dateRev, h.factPaymentDate, payRev, h.buyer, h.recipient, h.phone, h.address, h.manager, h.accountRef, h.paymentMethod, h.suppliers, h.products].join(' '));
+      if (h.paidTotal !== null && h.paidTotal !== undefined && h.paidTotal !== '' && !isNaN(Number(h.paidTotal))) {
+        h.paidTotal = Math.round(Number(h.paidTotal));
+      } else {
+        h.paidTotal = null;
+      }
+      if (!Array.isArray(h.payments) || !h.payments.length) {
+        h.payments = parsePaymentsFromDetails(h.payDetails || '', h.paymentMethod || '', h.factPaymentDate || '');
+      }
+      const paySum = summarizePaymentsObj(h.payments);
+      if (!h.payDetails && paySum.detailsStr) h.payDetails = paySum.detailsStr;
+      if (h.paidTotal === null && paySum.paidTotal !== null) h.paidTotal = paySum.paidTotal;
+
+      const dateRev = h.docDate ? String(h.docDate).split('-').reverse().join('.') : '';
+      const payDatesTokens = [];
+      const payAmountsTokens = [];
+      const payMethodsTokens = [];
+      (h.payments || []).forEach(p => {
+        if (p.method) payMethodsTokens.push(p.method);
+        if (p.amount) payAmountsTokens.push(p.amount);
+        if (p.factDate) { payDatesTokens.push(p.factDate); payDatesTokens.push(fmtShortDate(p.factDate)); }
+      });
+
+      h._search = normalizeSearch([
+        h.typeLabel, h.docNumber, h.docDate, dateRev, h.factPaymentDate,
+        h.buyer, h.recipient, h.phone, h.address, h.manager, h.accountRef,
+        h.paymentMethod, h.payDetails, h.suppliers, h.products,
+        payMethodsTokens.join(' '), payAmountsTokens.join(' '), payDatesTokens.join(' ')
+      ].join(' '));
       return h;
     }
 
@@ -1642,6 +1796,25 @@
       return out + esc(plain.slice(cursor));
     }
 
+    function formatHistoryPaymentsHtml(h, tokens) {
+      const list = Array.isArray(h.payments) ? h.payments : [];
+      if (!list.length) return '';
+      const txtParts = list.map(p => {
+        const s = [];
+        if (p.method) s.push(p.method);
+        if (p.amount) s.push(fmtMoney(p.amount) + ' ₸');
+        if (p.factDate) s.push('(' + fmtShortDate(p.factDate) + ')');
+        return s.join(' ');
+      }).filter(Boolean);
+      if (!txtParts.length) return '';
+
+      let remHtml = '';
+      if (typeof h.orderTotal === 'number' && typeof h.paidTotal === 'number' && h.paidTotal < h.orderTotal) {
+        remHtml = ` <span class="rem">· ост. ${esc(fmtMoney(h.orderTotal - h.paidTotal))} ₸</span>`;
+      }
+      return `<div class="hist-row-pay">Оплата: ${highlightTokens(txtParts.join(' + '), tokens)}${remHtml}</div>`;
+    }
+
     function formatProductsPreview(productsStr, tokens) {
       if (!productsStr) return '';
       const parts = productsStr.split('; ').filter(Boolean);
@@ -1690,12 +1863,14 @@
       const slice = filtered.slice(0, HISTORY_VISIBLE_LIMIT);
       let html = slice.map(h => {
         const totalStr = (typeof h.orderTotal === 'number' && !isNaN(h.orderTotal)) ? ' · <strong>' + esc(fmtMoney(h.orderTotal)) + ' ₸</strong>' : '';
+        const payHtml = formatHistoryPaymentsHtml(h, tokens);
         const prodHtml = formatProductsPreview(h.products, tokens);
         const titleText = `[${h.typeLabel}] №${h.docNumber} — ${h.buyer || h.recipient || 'Без клиента'}`;
         return `<div class="hist-row">
           <div class="hist-row-info">
             <div class="hist-row-title">${highlightTokens(titleText, tokens)}</div>
-            <div class="hist-row-meta">${esc(h.docDate)}${h.factPaymentDate ? ' · опл: ' + esc(h.factPaymentDate.split('-').reverse().join('.')) : ''} · ${highlightTokens(h.manager || '—', tokens)} · ${h.itemsCount} поз.${totalStr}${h.paymentMethod ? ' · ' + esc(h.paymentMethod) : ''}${h.address ? ' · ' + highlightTokens(h.address.slice(0, 48), tokens) : ''}</div>
+            <div class="hist-row-meta">${esc(h.docDate)} · ${highlightTokens(h.manager || '—', tokens)} · ${h.itemsCount} поз.${totalStr}${h.address ? ' · ' + highlightTokens(h.address.slice(0, 48), tokens) : ''}</div>
+            ${payHtml}
             ${prodHtml ? `<div class="hist-row-products">Товары: ${prodHtml}</div>` : ''}
           </div>
           <div class="hist-row-actions">
@@ -1711,7 +1886,7 @@
       body.innerHTML = html;
     }
 
-    function applyRestoredJson(jsonStr, uidFallback, factDateFallback, asCopy) {
+    function applyRestoredJson(jsonStr, uidFallback, metaItem, asCopy) {
       saveCurrentTabState();
       const p = JSON.parse(jsonStr);
       const targetType = TYPE_META[p.docType] ? p.docType : 'sklad';
@@ -1719,7 +1894,7 @@
       if (asCopy) {
         st.docNumber = NEXT_NUMBERS[targetType] || defaultNumForType(targetType);
         st.docDate = new Date().toISOString().slice(0, 10);
-        st.factPaymentDate = '';
+        st.payments = [makeEmptyPayment()];
         st.editModeHint = 'Копия (не сохранена)';
       } else {
         st.docUid = p.docUid || uidFallback;
@@ -1727,14 +1902,21 @@
         st.docNumberTouched = true;
         st.docNumber = p.docNumber || '';
         st.docDate = p.docDate || new Date().toISOString().slice(0, 10);
-        st.factPaymentDate = p.factPaymentDate || factDateFallback || '';
+        let restoredPays = [];
+        if (Array.isArray(p.payments) && p.payments.length) {
+          restoredPays = getFilledPayments(p.payments);
+        } else if (metaItem && Array.isArray(metaItem.payments) && metaItem.payments.length) {
+          restoredPays = getFilledPayments(metaItem.payments);
+        } else {
+          restoredPays = parsePaymentsFromDetails('', p.paymentMethod || '', p.factPaymentDate || (metaItem && metaItem.factPaymentDate) || '');
+        }
+        st.payments = restoredPays.length ? restoredPays : [makeEmptyPayment()];
         st.editModeHint = 'Редактирование (' + (p.docNumber || '') + ')';
       }
       st.buyer = p.buyer || '';
       st.buyerPhone = p.buyerPhone || '';
       st.manager = p.manager || '';
       st.accountRef = p.accountRef || '';
-      st.paymentMethod = p.paymentMethod || '';
       st.showBoughtFrom = !!p.showBoughtFrom;
       st.labelRecipient = p.labelRecipient || '';
       st.labelPhone = p.labelPhone || '';
@@ -1749,9 +1931,7 @@
         let techVal = String(x.tech || '').trim();
         if (!techVal) {
           const codeNorm = String(x.code || '').replace(/\s+/g, '').toLowerCase();
-          const catMatch = codeNorm
-            ? CATALOG.find(c => String(c[0] || '').replace(/\s+/g, '').toLowerCase() === codeNorm)
-            : null;
+          const catMatch = codeNorm ? CATALOG.find(c => String(c[0] || '').replace(/\s+/g, '').toLowerCase() === codeNorm) : null;
           techVal = (catMatch && catMatch[9]) ? String(catMatch[9]).trim() : detectTech(x.name, x.catNum);
         }
         return Object.assign({}, x, {
@@ -1770,6 +1950,7 @@
       applyActiveTabChrome();
       loadTabState(DOC_TYPE);
       closeModal('historyModal');
+      renderPayments();
       renderCart();
       renderPreview();
       showToast(asCopy ? 'Скопировано как новая накладная' : 'Накладная загружена');
@@ -1777,9 +1958,8 @@
 
     function openDocFromHistory(uid, rowNum, asCopy, btnEl) {
       const metaItem = HISTORY_ALL.find(x => uid && x.uid === uid) || null;
-      const factFallback = metaItem ? metaItem.factPaymentDate : '';
       if (uid && DOC_JSON_CACHE[uid]) {
-        try { applyRestoredJson(DOC_JSON_CACHE[uid], uid, factFallback, asCopy); }
+        try { applyRestoredJson(DOC_JSON_CACHE[uid], uid, metaItem, asCopy); }
         catch (e) { showToast('Ошибка чтения записи'); }
         return;
       }
@@ -1789,7 +1969,7 @@
         .then(res => {
           if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldText; }
           if (uid) DOC_JSON_CACHE[uid] = res.json;
-          applyRestoredJson(res.json, res.uid || uid, factFallback, asCopy);
+          applyRestoredJson(res.json, res.uid || uid, metaItem, asCopy);
         })
         .catch(err => {
           if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldText; }
