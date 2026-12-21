@@ -7,7 +7,7 @@
   <style id="pageSizeStyle">@page { size: A5 landscape; margin: 5mm; }</style>
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#1d4ed8; --radius:10px; --type-color:#1d4ed8; }
-    * { box-sizing: border-box; }
+    * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--text); font-size:13.5px; }
     body[data-type="sklad"]  { --type-color:#1d4ed8; }
     body[data-type="sklad2"] { --type-color:#7c3aed; }
@@ -348,7 +348,7 @@
 
         <div class="checks-row">
           <label><input type="checkbox" id="showPriceCol" checked onchange="renderPreview()"> Печатать цену и сумму</label>
-          <label><input type="checkbox" id="groupByTech" checked onchange="renderPreview()"> Объединять «Технику»</label>
+          <label><input type="checkbox" id="groupByTech" checked onchange="onToggleGroupByTech()"> Объединять «Технику»</label>
           <span class="cart-summary-text" id="cartSummary">Позиций: <strong>0</strong></span>
         </div>
 
@@ -501,9 +501,9 @@
 
   <script>
     // ВСТАВЬТЕ СЮДА ССЫЛКУ ВЕБ-ПРИЛОЖЕНИЯ ИЗ APPS SCRIPT (ДОЛЖНА ЗАКАНЧИВАТЬСЯ НА /exec)
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbykm2yE_2E8HnBxuVYso95Urfdu2yXf7gBKr7lDLN-kIlBKtfl3ghwYSmaN7a4VYgu8sQ/exec';
+    const GAS_API_URL = 'ВСТАВЬТЕ_СЮДА_URL_ИЗ_APPS_SCRIPT';
 
-    const HISTORY_CACHE_KEY = 'rn_history_cache_v1';
+    const HISTORY_CACHE_KEY = 'rn_history_cache_v2';
     const HISTORY_PAGE_SIZE = 50;
     const RU_MONTHS = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
     const WAREHOUSE_HEAD = 'С. Богуспаев';
@@ -678,7 +678,7 @@
       return rn_parseResponse(res);
     }
 
-    /* --- Справочники и округление цен до целых чисел --- */
+    /* --- Справочники, цены строго целыми числами, группировка --- */
     function getManagersList() {
       return (SETTINGS.managers || '').split(',').map(s => s.trim()).filter(Boolean);
     }
@@ -704,19 +704,79 @@
       return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е');
     }
 
+    function normalizeGroupKey(val) {
+      const s = String(val || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+      if (s === 'фильтр' || s === 'фильтра' || s === 'фильтры') return 'фильтра';
+      return s;
+    }
+
+    function getGroupedRows(rows, groupTech) {
+      if (!groupTech) return rows.slice();
+      const order = [];
+      const buckets = {};
+      const empty = [];
+      for (let i = 0; i < rows.length; i++) {
+        const key = normalizeGroupKey(rows[i].tech);
+        if (!key) {
+          empty.push(rows[i]);
+        } else {
+          if (!buckets[key]) { buckets[key] = []; order.push(key); }
+          buckets[key].push(rows[i]);
+        }
+      }
+      const out = [];
+      for (let i = 0; i < order.length; i++) {
+        const b = buckets[order[i]];
+        for (let j = 0; j < b.length; j++) out.push(b[j]);
+      }
+      return out.concat(empty);
+    }
+
+    function calcVerticalSpans(rows, getKey) {
+      const spans = new Array(rows.length).fill(1);
+      for (let i = 0; i < rows.length; ) {
+        const key = getKey(rows[i]);
+        if (!key) { i++; continue; }
+        let j = i + 1;
+        while (j < rows.length && getKey(rows[j]) === key) j++;
+        spans[i] = j - i;
+        for (let k = i + 1; k < j; k++) spans[k] = 0;
+        i = j;
+      }
+      return spans;
+    }
+
+    function onToggleGroupByTech() {
+      if (document.getElementById('groupByTech').checked && CART.length > 1) {
+        CART = getGroupedRows(CART, true);
+        if (TAB_STATES[DOC_TYPE]) TAB_STATES[DOC_TYPE].cart = CART;
+        renderCart();
+      }
+      renderPreview();
+    }
+
     function fmtQty(n) {
-      const num = Math.round(Number(n) || 0);
-      return String(num);
+      return String(Math.round(Number(n) || 0));
     }
 
     function parsePriceNum(val) {
-      const s = String(val == null ? '' : val)
+      if (typeof val === 'number') {
+        return isNaN(val) ? null : Math.round(val);
+      }
+      let s = String(val == null ? '' : val)
         .replace(/\u00A0/g, '')
         .replace(/\s+/g, '')
         .replace(/₸|тг\.?/gi, '')
-        .replace(',', '.')
         .trim();
-      if (!s || !/^\d+(\.\d+)?$/.test(s)) return null;
+      if (!s) return null;
+      const lastComma = s.lastIndexOf(',');
+      const lastDot = s.lastIndexOf('.');
+      if (lastComma !== -1 && lastDot !== -1) {
+        s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+      } else if (lastComma !== -1) {
+        s = s.replace(',', '.');
+      }
+      if (!/^\d+(\.\d+)?$/.test(s)) return null;
       const n = parseFloat(s);
       return isNaN(n) ? null : Math.round(n);
     }
@@ -868,13 +928,24 @@
       });
     }
 
-    /* --- Каталог --- */
+    /* --- Каталог (с мгновенным приведением цен к целым числам) --- */
     function loadCatalog(forceRefresh) {
       const badge = document.getElementById('catalogStatus');
       badge.textContent = forceRefresh ? 'Обновляю прайс...' : 'Загрузка прайса...';
       rn_apiGet('init', { force: forceRefresh ? '1' : '0' })
         .then(res => {
-          CATALOG = res.catalog || [];
+          CATALOG = (res.catalog || []).map(item => [
+            String(item[0] || ''),
+            String(item[1] || ''),
+            String(item[2] || ''),
+            String(item[3] || 'шт'),
+            Number(item[4]) || 0,
+            Number(item[5]) || 0,
+            parsePriceNum(item[6]) || 0,
+            parsePriceNum(item[7]) || 0,
+            parsePriceNum(item[8]) || 0,
+            String(item[9] || '').trim()
+          ]);
           CATALOG_INDEX = CATALOG.map(item => ({
             raw: normalizeSearch(item[0] + ' ' + item[2] + ' ' + item[1]),
             compact: (item[0] + item[2]).toLowerCase().replace(/[^a-zа-я0-9]/g, '')
@@ -926,7 +997,7 @@
       if (/weichai|wd615|wd618|wp6|wp10|wp12|wp13|6126\d|6150\d|6156\d|6180\d/.test(s)) return 'Weichai';
       if (/zl50|lw300|zl40/.test(s)) return 'ZL50G';
       if (/gr215|gr180|py180/.test(s)) return 'GR215';
-      if (/cummins|6ct|nt855|sd22|sd23|sd32|c39\d/.test(s)) return 'Cummins';
+      if (/cummins|6ct|6bt|4bt|nt855|kta\d*|qsb|qsc|qsl|ism|isx|sd22|sd23|sd32|\bc39\d|\b3021038\b|\b3636819\b|стартер[^\n]*\b2853\b/.test(s)) return 'Cummins';
       if (/shacman|dz9\d/.test(s)) return 'Shacman';
       if (/howo|vg15\d|az9\d/.test(s)) return 'HOWO';
       if (/lonking|lg312/.test(s)) return 'LONKING';
@@ -984,15 +1055,16 @@
       }
       box.innerHTML = LAST_MATCHES.map((catIdx, i) => {
         const it = CATALOG[catIdx];
-        const price = Math.round(Number(it[8] || it[7] || it[6] || 0));
+        const price = parsePriceNum(it[8] || it[7] || it[6] || 0) || 0;
         const unit = normalizeUnit(it[3]);
         const stockHtml = it[4] > 0
           ? `<span class="stock-ok">Ост: ${fmtQty(it[4])} ${unit}</span>`
           : `<span class="stock-zero">Ост: 0</span>`;
+        const grp = String(it[9] || '').trim() || detectTech(it[1], it[2]);
         return `<div class="sr-item ${i === FOCUSED_IDX ? 'focused' : ''}" onclick="addFromCatalog(${catIdx})">
           <div>
             <div class="sr-name">${esc(it[1])}</div>
-            <div class="sr-meta">Код: ${esc(it[0] || '—')} | Кат. №: ${esc(it[2] || '—')}</div>
+            <div class="sr-meta">Код: ${esc(it[0] || '—')} | Кат. №: ${esc(it[2] || '—')}${grp ? ' | ' + esc(grp) : ''}</div>
           </div>
           <div class="sr-right">
             <div>${stockHtml}</div>
@@ -1006,17 +1078,31 @@
     function addFromCatalog(catIdx) {
       const it = CATALOG[catIdx];
       if (!it) return;
-      const roundedPrice = Math.round(Number(it[8] || it[7] || it[6] || 0));
+      const roundedPrice = parsePriceNum(it[8] || it[7] || it[6] || 0) || 0;
       const existing = CART.find(r => r.code && r.code === it[0] && r.name === it[1]);
       if (existing) {
         existing.qty = Math.round(Number(existing.qty) || 0) + 1;
       } else {
-        CART.push({
-          code: it[0], tech: detectTech(it[1], it[2]), name: it[1], catNum: it[2],
+        const sheetGroup = String(it[9] || '').trim();
+        const techVal = sheetGroup || detectTech(it[1], it[2]);
+        const newRow = {
+          code: it[0], tech: techVal, name: it[1], catNum: it[2],
           qty: 1, unit: normalizeUnit(it[3]), warehouse: TYPE_META[DOC_TYPE].defaultWh,
           boughtFrom: '', weight: Number(it[5]) || 0,
           priceNote: roundedPrice > 0 ? String(roundedPrice) : ''
-        });
+        };
+        const grpEnabled = document.getElementById('groupByTech').checked;
+        const newKey = normalizeGroupKey(techVal);
+        if (grpEnabled && newKey) {
+          let insertAt = -1;
+          for (let i = CART.length - 1; i >= 0; i--) {
+            if (normalizeGroupKey(CART[i].tech) === newKey) { insertAt = i + 1; break; }
+          }
+          if (insertAt !== -1) CART.splice(insertAt, 0, newRow);
+          else CART.push(newRow);
+        } else {
+          CART.push(newRow);
+        }
       }
       const input = document.getElementById('searchInput');
       input.value = '';
@@ -1153,20 +1239,6 @@
       return parts.join(', ');
     }
 
-    function calcVerticalSpans(getVal) {
-      const spans = new Array(CART.length).fill(1);
-      for (let i = 0; i < CART.length; ) {
-        const key = String(getVal(CART[i]) || '').trim().toLowerCase();
-        if (!key) { i++; continue; }
-        let j = i + 1;
-        while (j < CART.length && String(getVal(CART[j]) || '').trim().toLowerCase() === key) j++;
-        spans[i] = j - i;
-        for (let k = i + 1; k < j; k++) spans[k] = 0;
-        i = j;
-      }
-      return spans;
-    }
-
     function renderPreview() {
       const meta = TYPE_META[DOC_TYPE];
       let cleanNum = (document.getElementById('docNumber').value || '').trim() || defaultNumForType(DOC_TYPE);
@@ -1192,13 +1264,19 @@
       const groupTech = document.getElementById('groupByTech').checked;
       const showLabel = document.getElementById('showLabel').checked;
 
-      const techSpan = groupTech ? calcVerticalSpans(r => r.tech) : new Array(CART.length).fill(1);
-      const bfSpan = showBoughtFrom ? calcVerticalSpans(r => r.boughtFrom) : new Array(CART.length).fill(1);
-      const tableClasses = [CART.length >= 6 ? 'compact' : '', showBoughtFrom ? 'has-bf' : ''].filter(Boolean).join(' ');
+      const displayRows = getGroupedRows(CART, groupTech);
+      const techSpan = groupTech
+        ? calcVerticalSpans(displayRows, r => normalizeGroupKey(r.tech))
+        : new Array(displayRows.length).fill(1);
+      const bfSpan = showBoughtFrom
+        ? calcVerticalSpans(displayRows, r => String(r.boughtFrom || '').trim().toLowerCase())
+        : new Array(displayRows.length).fill(1);
+
+      const tableClasses = [displayRows.length >= 6 ? 'compact' : '', showBoughtFrom ? 'has-bf' : ''].filter(Boolean).join(' ');
       const colCount = 6 + (showBoughtFrom ? 1 : 0) + (showPrice ? 2 : 0);
       const ord = calcOrderTotal();
 
-      const rowsHtml = CART.length ? CART.map((r, i) => {
+      const rowsHtml = displayRows.length ? displayRows.map((r, i) => {
         const lineSum = calcLineSum(r);
         return `<tr>
           <td class="td-center">${i + 1}</td>
@@ -1213,7 +1291,7 @@
         </tr>`;
       }).join('') : `<tr><td colspan="${colCount}" class="td-center" style="padding:10mm;color:#64748b;">Добавьте товары слева</td></tr>`;
 
-      const tfootHtml = (showPrice && CART.length)
+      const tfootHtml = (showPrice && displayRows.length)
         ? `<tfoot><tr><td colspan="${colCount - 1}" class="td-right total-lbl">Общая сумма заказа:</td><td class="td-right total-val">${ord.hasAny ? esc(fmtMoney(ord.total)) + ' ₸' : '—'}</td></tr></tfoot>`
         : '';
 
@@ -1298,7 +1376,7 @@
         </table>
 
         <div class="doc-summary-bar">
-          <span>Позиций: <strong>${CART.length}</strong>${qtyText ? ` &nbsp;|&nbsp; Всего: <strong>${esc(qtyText)}</strong>` : ''}</span>
+          <span>Позиций: <strong>${displayRows.length}</strong>${qtyText ? ` &nbsp;|&nbsp; Всего: <strong>${esc(qtyText)}</strong>` : ''}</span>
           ${totalWeight > 0 ? `<span>Общий вес: <strong>~${totalWeight.toFixed(2).replace(/\.00$/, '')} кг</strong></span>` : ''}
         </div>
 
@@ -1312,6 +1390,7 @@
     function buildPayload() {
       saveCurrentTabState();
       const ord = calcOrderTotal();
+      const groupTech = document.getElementById('groupByTech').checked;
       return {
         docUid: DOC_UID,
         docType: DOC_TYPE,
@@ -1325,7 +1404,7 @@
         paymentMethod: document.getElementById('paymentMethod').value.trim(),
         factPaymentDate: document.getElementById('factPaymentDate').value,
         showBoughtFrom: document.getElementById('showBoughtFrom').checked,
-        groupByTech: document.getElementById('groupByTech').checked,
+        groupByTech: groupTech,
         labelRecipient: document.getElementById('labelRecipient').value.trim(),
         labelPhone: document.getElementById('labelPhone').value.trim(),
         labelAddress: document.getElementById('labelAddress').value.trim(),
@@ -1336,7 +1415,7 @@
         orderTotal: ord.hasAny ? ord.total : null,
         showPrice: document.getElementById('showPriceCol').checked,
         showLabel: document.getElementById('showLabel').checked,
-        items: CART.map(r => ({
+        items: getGroupedRows(CART, groupTech).map(r => ({
           code: r.code || '',
           tech: r.tech || '',
           name: r.name || '',
@@ -1420,6 +1499,9 @@
     function decorateHistoryItem(h) {
       const dateRev = h.docDate ? String(h.docDate).split('-').reverse().join('.') : '';
       const payRev = h.factPaymentDate ? String(h.factPaymentDate).split('-').reverse().join('.') : '';
+      if (h.orderTotal !== null && h.orderTotal !== undefined && !isNaN(Number(h.orderTotal))) {
+        h.orderTotal = Math.round(Number(h.orderTotal));
+      }
       h._search = normalizeSearch([h.typeLabel, h.docNumber, h.docDate, dateRev, h.factPaymentDate, payRev, h.buyer, h.recipient, h.phone, h.address, h.manager, h.accountRef, h.paymentMethod, h.suppliers, h.products].join(' '));
       return h;
     }
@@ -1663,13 +1745,26 @@
       st.showPriceCol = p.showPrice === undefined ? true : !!p.showPrice;
       st.groupByTech = p.groupByTech === undefined ? true : !!p.groupByTech;
       st.showLabel = p.showLabel !== false;
-      st.cart = (p.items || []).map(x => Object.assign({}, x, {
-        qty: Math.round(Number(x.qty) || 0),
-        unit: normalizeUnit(x.unit),
-        warehouse: x.warehouse || TYPE_META[targetType].defaultWh,
-        boughtFrom: x.boughtFrom !== undefined ? x.boughtFrom : (p.docType === 'sklad2' && p.boughtFrom ? p.boughtFrom : ''),
-        priceNote: normalizePriceInput(x.priceNote)
-      }));
+      st.cart = (p.items || []).map(x => {
+        let techVal = String(x.tech || '').trim();
+        if (!techVal) {
+          const codeNorm = String(x.code || '').replace(/\s+/g, '').toLowerCase();
+          const catMatch = codeNorm
+            ? CATALOG.find(c => String(c[0] || '').replace(/\s+/g, '').toLowerCase() === codeNorm)
+            : null;
+          techVal = (catMatch && catMatch[9]) ? String(catMatch[9]).trim() : detectTech(x.name, x.catNum);
+        }
+        return Object.assign({}, x, {
+          tech: techVal,
+          qty: Math.round(Number(x.qty) || 0),
+          unit: normalizeUnit(x.unit),
+          warehouse: x.warehouse || TYPE_META[targetType].defaultWh,
+          boughtFrom: x.boughtFrom !== undefined ? x.boughtFrom : (p.docType === 'sklad2' && p.boughtFrom ? p.boughtFrom : ''),
+          priceNote: normalizePriceInput(x.priceNote)
+        });
+      });
+      if (st.groupByTech) st.cart = getGroupedRows(st.cart, true);
+
       TAB_STATES[targetType] = st;
       DOC_TYPE = targetType;
       applyActiveTabChrome();
