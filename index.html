@@ -17,6 +17,7 @@
     .topbar { position:sticky; top:0; z-index:60; background:#0f172a; color:#fff; padding:9px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 8px rgba(15,23,42,.16); }
     .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; }
     .status-pill { font-size:11px; font-weight:500; background:rgba(255,255,255,.14); padding:3px 8px; border-radius:99px; color:#cbd5e1; }
+    .status-pill.err { background:#dc2626; color:#fff; font-weight:700; }
     .topbar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 
     button { font-family:inherit; font-size:12.5px; font-weight:600; border:1px solid transparent; border-radius:7px; padding:7px 11px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:.15s ease; }
@@ -249,7 +250,7 @@
     mark.hl { background:#fef08a; color:#0f172a; padding:0 2px; border-radius:2px; font-weight:700; }
     .hist-more-wrap { text-align:center; margin-top:10px; }
 
-    .toast { position:fixed; bottom:18px; right:18px; background:#0f172a; color:#fff; padding:9px 14px; border-radius:8px; font-size:12.5px; box-shadow:0 8px 24px rgba(0,0,0,.22); z-index:200; opacity:0; transform:translateY(10px); pointer-events:none; transition:.2s ease; }
+    .toast { position:fixed; bottom:18px; right:18px; background:#0f172a; color:#fff; padding:9px 14px; border-radius:8px; font-size:12.5px; box-shadow:0 8px 24px rgba(0,0,0,.22); z-index:200; opacity:0; transform:translateY(10px); pointer-events:none; transition:.2s ease; max-width:440px; }
     .toast.show { opacity:1; transform:translateY(0); }
 
     @media print {
@@ -439,13 +440,14 @@
 
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwsMS-MXC5J96jknOBTLm7VZMnVUdK68WX_lTJIpFUQ1fvpwIFM8TTvxxRppFXuNM5EVw/exec';
+    const EXPECTED_API_VER = 'journal-32-v6';
 
-    const CATALOG_CACHE_KEY = 'rn_catalog_cache_v5';
-    const HISTORY_CACHE_KEY = 'rn_history_cache_v5';
+    const CATALOG_CACHE_KEY = 'rn_catalog_cache_v6';
+    const HISTORY_CACHE_KEY = 'rn_history_cache_v6';
     const HISTORY_PAGE_SIZE = 50;
     const RU_MONTHS = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
     const WAREHOUSE_HEAD = 'Салим. Б';
-    const CARRIERS = ['Самовывоз','Яндекс','Индрайвер','Jet Logistic','СДЭК','Avis Logistics','Казпочта','Автовокзал', 'Фура', 'ЖД Талгат', 'ЖД Багажное', 'Aвиа Asia Freight', 'Авиа B-Express'];
+    const CARRIERS = ['Самовывоз','Яндекс','Индрайвер','Jet Logistic','СДЭК','Avis Logistics','Казпочта','Автовокзал','Фура','ЖД Талгат','ЖД Багажное','Aвиа Asia Freight','Авиа B-Express'];
     const PAYMENT_METHODS = ['Наличные','Банк','QR Ailin','QR Galto','Kaspi перевод','QR KDZ'];
 
     const DEFAULT_SETTINGS = {
@@ -462,6 +464,16 @@
       temp:   { label: 'Временная',  chip: 'ВРЕМЕННАЯ', docPrefix: 'Расходная накладная',  accountLbl: 'Номер счета №', defaultWh: 'Склад' },
       return: { label: 'Возвратная', chip: 'ВОЗВРАТ',   docPrefix: 'Возвратная накладная', accountLbl: 'Основание / Причина возврата', defaultWh: 'Склад' }
     };
+
+    function detectTypeKey(val) {
+      const s = String(val == null ? '' : val).replace(/\u00A0/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (!s) return null;
+      if (s === 'sklad2' || s === 'склад 2' || s === 'склад2' || s === 'склад №2' || s === 'склад№2') return 'sklad2';
+      if (s === 'sklad' || s === 'склад') return 'sklad';
+      if (s === 'temp' || s.indexOf('времен') === 0 || s === 'вр') return 'temp';
+      if (s === 'return' || s.indexOf('возврат') === 0 || s === 'вз') return 'return';
+      return null;
+    }
 
     function defaultNumForType(type) { return type === 'temp' ? 'ВР-001' : '001'; }
     function makeEmptyPayment() { return { method: '', amount: '', factDate: '' }; }
@@ -600,6 +612,20 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       }));
+    }
+
+    function checkServerApiVersion(res) {
+      const badge = document.getElementById('catalogStatus');
+      if (!res || res.apiVer !== EXPECTED_API_VER) {
+        if (badge) {
+          badge.classList.add('err');
+          badge.textContent = 'СТАРЫЙ СКРИПТ на /exec! Обновите Apps Script';
+        }
+        showToast('На /exec работает старый Apps Script (или дубль в другом .gs файле). Обновите Nakladnaya.gs и версию развёртывания!');
+        return false;
+      }
+      if (badge) badge.classList.remove('err');
+      return true;
     }
 
     function getManagersList() { return (SETTINGS.managers || '').split(',').map(s => s.trim()).filter(Boolean); }
@@ -767,7 +793,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       initTabStates();
-      loadCatalogFromLocalCache(); // Мгновенный старт прайса из браузера (0 мс)
+      loadCatalogFromLocalCache();
       loadHistoryFromLocalCache();
       bindHistoryEvents();
       initStaticCombo('managerCombo', 'manager', 'managerMenu', getManagersList, () => { saveLastManager(); renderPreview(); });
@@ -780,7 +806,7 @@
       changeOrientation(savedOrient);
       bindSearch();
       setDocType('sklad', true);
-      loadCatalog(false); // Тихая сверка версии в фоне
+      loadCatalog(false);
     });
 
     function closeAllComboMenus(exceptEl) { document.querySelectorAll('.combo-menu.open').forEach(m => { if (m !== exceptEl) m.classList.remove('open'); }); }
@@ -821,7 +847,7 @@
       });
     }
 
-    /* --- Локальный кэш прайса (0 мс старт + тихая сверка версии) --- */
+    /* --- Локальный кэш прайса --- */
     function normalizeCatalogArray(rawList) {
       return (rawList || []).map(it => [
         String(it[0] || ''), String(it[1] || ''), String(it[2] || ''), String(it[3] || 'шт'),
@@ -870,17 +896,19 @@
     function loadCatalog(forceRefresh) {
       const badge = document.getElementById('catalogStatus');
       const hasLocal = CATALOG.length > 0;
+      badge.classList.remove('err');
       if (forceRefresh) badge.textContent = 'Обновляю прайс...';
       else if (hasLocal) badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. · сверяю...';
       else badge.textContent = 'Загрузка прайса...';
 
       rn_apiGet('init', { force: forceRefresh ? '1' : '0', sinceVer: forceRefresh ? '' : CATALOG_VER })
         .then(res => {
+          const verOk = checkServerApiVersion(res);
           applyNextNumbers(res.nextNumbers);
           if (res.notModified && hasLocal) {
             if (res.updatedAt) CATALOG_UPDATED_AT = res.updatedAt;
             saveCatalogToLocalCache();
-            badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + CATALOG_UPDATED_AT + ')';
+            if (verOk) badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + CATALOG_UPDATED_AT + ')';
             renderPreview();
           } else {
             CATALOG = normalizeCatalogArray(res.catalog);
@@ -888,9 +916,9 @@
             CATALOG_VER = String(res.ver || '');
             CATALOG_UPDATED_AT = String(res.updatedAt || '');
             saveCatalogToLocalCache();
-            badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + CATALOG_UPDATED_AT + ')';
+            if (verOk) badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + CATALOG_UPDATED_AT + ')';
             renderPreview();
-            if (forceRefresh) showToast('Прайс обновлён (' + CATALOG.length + ' поз.)');
+            if (forceRefresh && verOk) showToast('Прайс обновлён (' + CATALOG.length + ' поз.)');
           }
           if (!forceRefresh && !HISTORY_LOADED_FROM_SERVER && !HISTORY_LOADING) {
             setTimeout(() => fetchHistory(false, true), 200);
@@ -1271,6 +1299,11 @@
 
     /* --- Архив --- */
     function decorateHistoryItem(h) {
+      const k = detectTypeKey(h.docType) || detectTypeKey(h.typeLabel);
+      if (k && TYPE_META[k]) {
+        h.docType = k;
+        h.typeLabel = TYPE_META[k].label;
+      }
       if (h.orderTotal !== null && h.orderTotal !== undefined && h.orderTotal !== '' && !isNaN(Number(h.orderTotal))) h.orderTotal = Math.round(Number(h.orderTotal));
       else h.orderTotal = null;
       if (!Array.isArray(h.payments) || !h.payments.length) h.payments = splitLegacyPayments(h.paymentMethod || '', h.factPaymentDate || '');
@@ -1333,6 +1366,7 @@
       rn_apiGet('history', { filter: 'all', force: forceRefresh ? '1' : '0' })
         .then(res => {
           HISTORY_LOADING = false; HISTORY_LOADED_FROM_SERVER = true; if (btn) btn.disabled = false;
+          checkServerApiVersion(res);
           HISTORY_ALL = (res.items || []).map(decorateHistoryItem);
           HISTORY_TOTAL_ROWS = Number(res.totalRows || HISTORY_ALL.length); HISTORY_UPDATED_AT = res.updatedAt || '';
           saveHistoryToLocalCache(); setHistoryStatus(HISTORY_UPDATED_AT ? ('Обновлено: ' + HISTORY_UPDATED_AT) : '');
@@ -1402,14 +1436,32 @@
       const shown = parts.slice(0, 3), extra = parts.length - shown.length;
       return esc(shown.join(' · ')) + (extra > 0 ? ` <span style="color:#64748b;">(+ещё ${extra})</span>` : '');
     }
+    function updateHistoryFilterCounts() {
+      const cnt = { all: HISTORY_ALL.length, sklad: 0, sklad2: 0, temp: 0, return: 0 };
+      for (let i = 0; i < HISTORY_ALL.length; i++) {
+        const k = HISTORY_ALL[i].docType || detectTypeKey(HISTORY_ALL[i].typeLabel);
+        if (k && cnt[k] !== undefined) cnt[k]++;
+      }
+      const labels = { all: 'Все', sklad: 'Склад', sklad2: 'Склад 2', temp: 'Временная', return: 'Возвратная' };
+      document.querySelectorAll('.hist-chip').forEach(b => {
+        const f = b.dataset.filter;
+        b.textContent = labels[f] + (cnt.all ? ' (' + (cnt[f] || 0) + ')' : '');
+      });
+    }
     function renderHistoryList() {
+      updateHistoryFilterCounts();
       const body = document.getElementById('historyBody'), countEl = document.getElementById('historyCountLabel');
       const wantLabel = HISTORY_FILTER !== 'all' && TYPE_META[HISTORY_FILTER] ? TYPE_META[HISTORY_FILTER].label : null;
       const qRaw = normalizeSearch(document.getElementById('histSearch').value.trim()), tokens = qRaw ? qRaw.split(/\s+/).filter(Boolean) : [];
       const filtered = [];
       for (let i = 0; i < HISTORY_ALL.length; i++) {
-        const h = HISTORY_ALL[i]; if (wantLabel && h.typeLabel !== wantLabel) continue;
-        if (tokens.length && !tokens.every(t => h._search.indexOf(t) !== -1)) continue; filtered.push(h);
+        const h = HISTORY_ALL[i];
+        if (HISTORY_FILTER !== 'all') {
+          const itemKey = h.docType || detectTypeKey(h.typeLabel);
+          if (itemKey !== HISTORY_FILTER && h.typeLabel !== wantLabel) continue;
+        }
+        if (tokens.length && !tokens.every(t => h._search.indexOf(t) !== -1)) continue;
+        filtered.push(h);
       }
       if (countEl) countEl.textContent = (tokens.length || wantLabel)
         ? `Найдено: ${filtered.length} из ${HISTORY_ALL.length}`
@@ -1499,7 +1551,7 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
-    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2500); }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 3500); }
   </script>
 </body>
 </html>
