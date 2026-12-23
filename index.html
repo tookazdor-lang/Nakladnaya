@@ -240,14 +240,10 @@
     .hist-row-meta { font-size:11.5px; color:#64748b; margin-top:2px; }
     .hist-row-pay { background:#f8fafc; border:1px solid #e2e8f0; border-left:3px solid #2563eb; border-radius:0 6px 6px 0; padding:5px 8px; margin-top:6px; font-size:11.5px; font-variant-numeric:tabular-nums; }
     .hist-pay-line { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:1px 0; flex-wrap:wrap; }
-    .hist-pay-line .pm { font-weight:700; color:#0f172a; }
-    .hist-pay-line .pa { font-weight:700; color:#1e3a8a; }
-    .hist-pay-line .pa-empty { color:#94a3b8; font-weight:500; }
-    .hist-pay-line .pd { color:#64748b; font-size:11px; }
+    .hist-pay-line .pm { font-weight:700; color:#0f172a; } .hist-pay-line .pa { font-weight:700; color:#1e3a8a; }
+    .hist-pay-line .pa-empty { color:#94a3b8; font-weight:500; } .hist-pay-line .pd { color:#64748b; font-size:11px; }
     .hist-pay-totals { border-top:1px dashed #cbd5e1; margin-top:4px; padding-top:3px; font-size:11px; color:#334155; display:flex; gap:10px; flex-wrap:wrap; }
-    .hist-pay-totals .rem { color:#b45309; font-weight:700; }
-    .hist-pay-totals .ok { color:#15803d; font-weight:700; }
-    .hist-pay-totals .over { color:#b91c1c; font-weight:700; }
+    .hist-pay-totals .rem { color:#b45309; font-weight:700; } .hist-pay-totals .ok { color:#15803d; font-weight:700; } .hist-pay-totals .over { color:#b91c1c; font-weight:700; }
     .hist-row-products { font-size:11.5px; color:#334155; background:#f8fafc; border-left:3px solid #cbd5e1; padding:3px 7px; margin-top:5px; border-radius:0 4px 4px 0; word-break:break-word; }
     .hist-row-actions { display:flex; gap:6px; flex-shrink:0; }
     mark.hl { background:#fef08a; color:#0f172a; padding:0 2px; border-radius:2px; font-weight:700; }
@@ -319,11 +315,7 @@
           <div><label>Покупатель</label><input type="text" id="buyer" oninput="renderPreview()" /></div>
           <div><label>Телефон покупателя</label><input type="text" id="buyerPhone" oninput="renderPreview()" /></div>
         </div>
-        <div>
-          <label id="accountRefLabel">Номер счета №</label>
-          <input type="text" id="accountRef" oninput="renderPreview()" />
-        </div>
-
+        <div><label id="accountRefLabel">Номер счета №</label><input type="text" id="accountRef" oninput="renderPreview()" /></div>
         <div class="pay-box">
           <div class="pay-box-head">
             <span class="pay-box-title">Факт оплаты (каждая часть отдельно)</span>
@@ -339,23 +331,19 @@
           <span>3. Товары («Склад данных»)</span>
           <button class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="addCustomItem()">+ Своя позиция</button>
         </div>
-
         <div class="search-wrap">
           <input type="text" id="searchInput" class="search-input" placeholder="Поиск по артикулу, коду или названию" autocomplete="off" />
           <div id="searchResults" class="search-results"></div>
         </div>
-
         <div class="checks-row">
           <label><input type="checkbox" id="showPriceCol" checked onchange="renderPreview()"> Печатать цену и сумму</label>
           <label><input type="checkbox" id="groupByTech" checked onchange="onToggleGroupByTech()"> Объединять «Технику»</label>
           <span class="cart-summary-text" id="cartSummary">Позиций: <strong>0</strong></span>
         </div>
-
         <div class="sklad2-bar" id="sklad2CartBar">
           <label><input type="checkbox" id="showBoughtFrom" onchange="renderPreview()"> Показывать столбец «У кого купили» в накладной</label>
           <button type="button" class="btn-mini-purple" id="btnApplyBfAll" onclick="copyFirstBoughtFromToAll()" style="display:none;">Всем как в №1</button>
         </div>
-
         <div id="cartContainer" class="cart-list"></div>
       </div>
 
@@ -450,10 +438,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ВСТАВЬТЕ СЮДА ССЫЛКУ ВЕБ-ПРИЛОЖЕНИЯ ИЗ APPS SCRIPT (ДОЛЖНА ЗАКАНЧИВАТЬСЯ НА /exec)
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbykm2yE_2E8HnBxuVYso95Urfdu2yXf7gBKr7lDLN-kIlBKtfl3ghwYSmaN7a4VYgu8sQ/exec';
 
-    const HISTORY_CACHE_KEY = 'rn_history_cache_v4';
+    const CATALOG_CACHE_KEY = 'rn_catalog_cache_v5';
+    const HISTORY_CACHE_KEY = 'rn_history_cache_v5';
     const HISTORY_PAGE_SIZE = 50;
     const RU_MONTHS = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
     const WAREHOUSE_HEAD = 'С. Богуспаев';
@@ -464,7 +452,7 @@
       supplier: 'ТОО КазДорЗапчасть Лтд',
       senderPhone: '',
       senderAddress: 'г. Алматы',
-      managers: 'Ерлан, Жанат, Лаура, Мадияр, Санжар, Тимур',
+      managers: 'Амриев Тимур, Байтиева Лаура, Ермек Мадияр, Изтлеуов Санжар, Нургалиев Жанат, Ерлан, Нурбол Б.',
       subWarehouses: 'ZTZ, Албан Тулпар, Чен Ган, ШЧА, Рабин, Erjol, Альпион, Сабр, Тарлан, Global Trade, Заказ Китай'
     };
 
@@ -495,7 +483,7 @@
     }
 
     let SETTINGS = loadSettings();
-    let CATALOG = [], CATALOG_INDEX = [];
+    let CATALOG = [], CATALOG_INDEX = [], CATALOG_VER = '', CATALOG_UPDATED_AT = '';
     let NEXT_NUMBERS = { sklad: '001', sklad2: '001', temp: 'ВР-001', return: '001' };
     let DOC_TYPE = 'sklad', DOC_UID = null, IS_SAVED_EDIT = false;
     let IS_SAVING = { sklad: false, sklad2: false, temp: false, return: false };
@@ -517,8 +505,7 @@
     }
 
     function saveCurrentTabState() {
-      const st = TAB_STATES[DOC_TYPE];
-      if (!st) return;
+      const st = TAB_STATES[DOC_TYPE]; if (!st) return;
       st.docUid = DOC_UID; st.isSavedEdit = IS_SAVED_EDIT;
       st.editModeHint = document.getElementById('editModeHint').textContent;
       st.docNumber = document.getElementById('docNumber').value;
@@ -542,8 +529,7 @@
     }
 
     function loadTabState(type) {
-      const st = TAB_STATES[type];
-      if (!st) return;
+      const st = TAB_STATES[type]; if (!st) return;
       DOC_UID = st.docUid; IS_SAVED_EDIT = st.isSavedEdit; CART = st.cart;
       if (!Array.isArray(st.payments) || !st.payments.length) st.payments = [makeEmptyPayment()];
       PAYMENTS = st.payments;
@@ -602,7 +588,7 @@
       const url = new URL(GAS_API_URL);
       url.searchParams.set('action', action);
       url.searchParams.set('_ts', String(Date.now()));
-      if (params) Object.keys(params).forEach(k => url.searchParams.set(k, params[k]));
+      if (params) Object.keys(params).forEach(k => { if (params[k] !== '' && params[k] != null) url.searchParams.set(k, params[k]); });
       return rn_parseResponse(await fetch(url.toString(), { method: 'GET', redirect: 'follow' }));
     }
 
@@ -694,45 +680,29 @@
       return { hasAny: hasAny, total: Math.round(total) };
     }
 
-    /* --- Раздельные оплаты (каждая отдельно) --- */
-    function fmtShortDate(iso) {
-      const s = String(iso || '').trim();
-      return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('.') : s;
-    }
-
+    /* --- Раздельные оплаты --- */
+    function fmtShortDate(iso) { const s = String(iso || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.split('-').reverse().join('.') : s; }
     function splitLegacyPayments(methodStr, dateStr) {
-      const mRaw = String(methodStr || '').trim();
-      const dRaw = String(dateStr || '').trim();
+      const mRaw = String(methodStr || '').trim(), dRaw = String(dateStr || '').trim();
       if (!mRaw && !dRaw) return [];
-      const methods = mRaw ? mRaw.split(/\s*\+\s*/).map(s => s.trim()).filter(Boolean) : [];
-      const dates = dRaw ? dRaw.split(/\s*;\s*/).map(s => s.trim()).filter(Boolean) : [];
-      const len = Math.max(methods.length, dates.length);
+      const ms = mRaw ? mRaw.split(/\s*\+\s*/).map(s => s.trim()).filter(Boolean) : [];
+      const ds = dRaw ? dRaw.split(/\s*;\s*/).map(s => s.trim()).filter(Boolean) : [];
       const out = [];
-      for (let i = 0; i < len; i++) {
-        if (methods[i] || dates[i]) out.push({ method: methods[i] || '', amount: '', factDate: dates[i] || '' });
-      }
+      for (let i = 0; i < Math.max(ms.length, ds.length); i++) if (ms[i] || ds[i]) out.push({ method: ms[i] || '', amount: '', factDate: ds[i] || '' });
       return out;
     }
-
     function getFilledPayments(list) {
       return (list || []).filter(p => p && (String(p.method || '').trim() || parsePriceNum(p.amount) !== null || String(p.factDate || '').trim()))
-        .map(p => {
-          const pn = parsePriceNum(p.amount);
-          return { method: String(p.method || '').trim(), amount: pn !== null ? String(pn) : '', factDate: String(p.factDate || '').trim() };
-        });
+        .map(p => { const pn = parsePriceNum(p.amount); return { method: String(p.method || '').trim(), amount: pn !== null ? String(pn) : '', factDate: String(p.factDate || '').trim() }; });
     }
-
     function calcPaidTotal(list) {
       let sum = 0, hasAny = false;
       (list || []).forEach(p => { const a = parsePriceNum(p && p.amount); if (a !== null) { sum += a; hasAny = true; } });
       return { hasAny: hasAny, total: Math.round(sum) };
     }
-
     function updatePaySummaryBar() {
-      const el = document.getElementById('paySummary');
-      if (!el) return;
-      const ord = calcOrderTotal();
-      const paid = calcPaidTotal(PAYMENTS);
+      const el = document.getElementById('paySummary'); if (!el) return;
+      const ord = calcOrderTotal(), paid = calcPaidTotal(PAYMENTS);
       el.className = 'pay-summary';
       if (!paid.hasAny) { el.textContent = ord.hasAny ? ('Сумма заказа: ' + fmtMoney(ord.total) + ' ₸') : ''; return; }
       if (!ord.hasAny) { el.textContent = 'Оплачено: ' + fmtMoney(paid.total) + ' ₸'; return; }
@@ -741,87 +711,63 @@
       else if (diff > 0) { el.classList.add('warn'); el.textContent = 'Оплачено: ' + fmtMoney(paid.total) + ' ₸ · ост. ' + fmtMoney(diff) + ' ₸'; }
       else { el.classList.add('over'); el.textContent = 'Оплачено: ' + fmtMoney(paid.total) + ' ₸ (переплата ' + fmtMoney(-diff) + ' ₸)'; }
     }
-
     function fillRemainingPayment(idx) {
       if (!PAYMENTS[idx]) return;
-      const ord = calcOrderTotal();
-      if (!ord.hasAny) { showToast('Сначала добавьте товары с ценой'); return; }
-      let otherSum = 0;
-      PAYMENTS.forEach((p, i) => { if (i !== idx) { const a = parsePriceNum(p.amount); if (a !== null) otherSum += a; } });
-      const rem = ord.total - otherSum;
-      PAYMENTS[idx].amount = rem > 0 ? String(rem) : '';
-      renderPayments();
-      renderPreview();
+      const ord = calcOrderTotal(); if (!ord.hasAny) { showToast('Сначала добавьте товары с ценой'); return; }
+      let other = 0; PAYMENTS.forEach((p, i) => { if (i !== idx) { const a = parsePriceNum(p.amount); if (a !== null) other += a; } });
+      const rem = ord.total - other; PAYMENTS[idx].amount = rem > 0 ? String(rem) : '';
+      renderPayments(); renderPreview();
     }
-
     function renderPayments() {
-      const box = document.getElementById('paymentsContainer');
-      if (!box) return;
+      const box = document.getElementById('paymentsContainer'); if (!box) return;
       if (!PAYMENTS.length) PAYMENTS.push(makeEmptyPayment());
-      box.innerHTML = PAYMENTS.map((p, i) => `
-        <div class="pay-row">
-          <div>
-            <span class="pay-row-num">Способ оплаты ${PAYMENTS.length > 1 ? '№' + (i + 1) : ''}</span>
-            <div class="combo-wrap" data-pay-idx="${i}">
-              <input type="text" class="pay-combo-input" autocomplete="off" placeholder="Банк, QR, Нал..." value="${escAttr(p.method || '')}" oninput="updatePayment(${i},'method',this.value)" />
-              <button type="button" class="combo-toggle pay-combo-toggle" title="Открыть список" tabindex="-1">▾</button>
-              <div class="combo-menu"></div>
-            </div>
+      box.innerHTML = PAYMENTS.map((p, i) => `<div class="pay-row">
+        <div>
+          <span class="pay-row-num">Способ оплаты ${PAYMENTS.length > 1 ? '№' + (i + 1) : ''}</span>
+          <div class="combo-wrap" data-pay-idx="${i}">
+            <input type="text" class="pay-combo-input" autocomplete="off" placeholder="Банк, QR, Нал..." value="${escAttr(p.method || '')}" oninput="updatePayment(${i},'method',this.value)" />
+            <button type="button" class="combo-toggle pay-combo-toggle" title="Открыть список" tabindex="-1">▾</button>
+            <div class="combo-menu"></div>
           </div>
-          <div>
-            <span class="pay-row-num">Сумма оплаты, ₸</span>
-            <div class="pay-amt-wrap">
-              <input type="text" placeholder="0" value="${escAttr(normalizePriceInput(p.amount))}" oninput="updatePayment(${i},'amount',this.value)" onblur="normalizePaymentAmountField(${i},this)" />
-              <button type="button" class="pay-fill-btn" title="Подставить всю сумму / остаток" onclick="fillRemainingPayment(${i})">=</button>
-            </div>
-          </div>
-          <div>
-            <span class="pay-row-num">Дата факт оплаты</span>
-            <input type="date" value="${escAttr(p.factDate || '')}" oninput="updatePayment(${i},'factDate',this.value)" />
-          </div>
-          <button type="button" class="btn-del" title="${PAYMENTS.length > 1 ? 'Удалить оплату' : 'Очистить'}" onclick="removePaymentRow(${i})">×</button>
         </div>
-      `).join('');
+        <div>
+          <span class="pay-row-num">Сумма оплаты, ₸</span>
+          <div class="pay-amt-wrap">
+            <input type="text" placeholder="0" value="${escAttr(normalizePriceInput(p.amount))}" oninput="updatePayment(${i},'amount',this.value)" onblur="normalizePaymentAmountField(${i},this)" />
+            <button type="button" class="pay-fill-btn" title="Подставить всю сумму / остаток" onclick="fillRemainingPayment(${i})">=</button>
+          </div>
+        </div>
+        <div>
+          <span class="pay-row-num">Дата факт оплаты</span>
+          <input type="date" value="${escAttr(p.factDate || '')}" oninput="updatePayment(${i},'factDate',this.value)" />
+        </div>
+        <button type="button" class="btn-del" title="${PAYMENTS.length > 1 ? 'Удалить оплату' : 'Очистить'}" onclick="removePaymentRow(${i})">×</button>
+      </div>`).join('');
       updatePaySummaryBar();
     }
-
     function addPaymentRow() {
-      const ord = calcOrderTotal();
-      const paid = calcPaidTotal(PAYMENTS);
-      const prefillAmt = (ord.hasAny && paid.hasAny && paid.total < ord.total) ? String(ord.total - paid.total) : '';
-      PAYMENTS.push({ method: '', amount: prefillAmt, factDate: '' });
-      renderPayments();
-      renderPreview();
+      const ord = calcOrderTotal(), paid = calcPaidTotal(PAYMENTS);
+      const prefill = (ord.hasAny && paid.hasAny && paid.total < ord.total) ? String(ord.total - paid.total) : '';
+      PAYMENTS.push({ method: '', amount: prefill, factDate: '' });
+      renderPayments(); renderPreview();
       const inputs = document.querySelectorAll('#paymentsContainer .pay-combo-input');
       if (inputs.length) inputs[inputs.length - 1].focus();
     }
-
     function removePaymentRow(idx) {
-      if (PAYMENTS.length <= 1) PAYMENTS[0] = makeEmptyPayment();
-      else PAYMENTS.splice(idx, 1);
-      renderPayments();
-      renderPreview();
+      if (PAYMENTS.length <= 1) PAYMENTS[0] = makeEmptyPayment(); else PAYMENTS.splice(idx, 1);
+      renderPayments(); renderPreview();
     }
-
-    function updatePayment(idx, field, val) {
+    function updatePayment(idx, field, val) { if (!PAYMENTS[idx]) return; PAYMENTS[idx][field] = val; if (field === 'amount') updatePaySummaryBar(); renderPreview(); }
+    function normalizePaymentAmountField(idx, el) {
       if (!PAYMENTS[idx]) return;
-      PAYMENTS[idx][field] = val;
-      if (field === 'amount') updatePaySummaryBar();
-      renderPreview();
-    }
-
-    function normalizePaymentAmountField(idx, inputEl) {
-      if (!PAYMENTS[idx]) return;
-      const clean = normalizePriceInput(inputEl.value);
-      const safe = /^\d+$/.test(clean) ? clean : '';
-      if (safe !== String(inputEl.value)) inputEl.value = safe;
-      PAYMENTS[idx].amount = safe;
-      updatePaySummaryBar();
-      renderPreview();
+      const clean = normalizePriceInput(el.value), safe = /^\d+$/.test(clean) ? clean : '';
+      if (safe !== String(el.value)) el.value = safe;
+      PAYMENTS[idx].amount = safe; updatePaySummaryBar(); renderPreview();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       initTabStates();
+      loadCatalogFromLocalCache(); // Мгновенный старт прайса из браузера (0 мс)
       loadHistoryFromLocalCache();
       bindHistoryEvents();
       initStaticCombo('managerCombo', 'manager', 'managerMenu', getManagersList, () => { saveLastManager(); renderPreview(); });
@@ -834,24 +780,17 @@
       changeOrientation(savedOrient);
       bindSearch();
       setDocType('sklad', true);
-      loadCatalog(false);
+      loadCatalog(false); // Тихая сверка версии в фоне
     });
 
-    function closeAllComboMenus(exceptEl) {
-      document.querySelectorAll('.combo-menu.open').forEach(m => { if (m !== exceptEl) m.classList.remove('open'); });
-    }
-
+    function closeAllComboMenus(exceptEl) { document.querySelectorAll('.combo-menu.open').forEach(m => { if (m !== exceptEl) m.classList.remove('open'); }); }
     function buildComboMenuHtml(options, currentVal, query) {
       const q = (query || '').trim().toLowerCase();
       const filtered = q ? options.filter(o => o.toLowerCase().includes(q)) : options;
       if (!filtered.length) return '<div class="combo-empty">Свой вариант — продолжайте ввод</div>';
       const curNorm = (currentVal || '').trim().toLowerCase();
-      return filtered.map(opt => {
-        const isActive = opt.toLowerCase() === curNorm;
-        return `<div class="combo-opt ${isActive ? 'active' : ''}" data-val="${escAttr(opt)}"><span>${esc(opt)}</span>${isActive ? '<span class="combo-check">✓</span>' : ''}</div>`;
-      }).join('');
+      return filtered.map(opt => `<div class="combo-opt ${opt.toLowerCase() === curNorm ? 'active' : ''}" data-val="${escAttr(opt)}"><span>${esc(opt)}</span>${opt.toLowerCase() === curNorm ? '<span class="combo-check">✓</span>' : ''}</div>`).join('');
     }
-
     function initStaticCombo(wrapId, inputId, menuId, getOptions, onChange) {
       const wrap = document.getElementById(wrapId), input = document.getElementById(inputId);
       const btn = wrap.querySelector('.combo-toggle'), menu = document.getElementById(menuId);
@@ -862,7 +801,6 @@
       input.addEventListener('keydown', e => { if (e.key === 'Escape') menu.classList.remove('open'); });
       menu.addEventListener('mousedown', e => { const opt = e.target.closest('.combo-opt'); if (!opt) return; e.preventDefault(); input.value = opt.dataset.val; menu.classList.remove('open'); onChange(); });
     }
-
     function bindDelegatedCombo(containerId, inputCls, toggleCls, dataAttr, getOptions, onSelect) {
       const box = document.getElementById(containerId);
       const openMenu = (wrap, fq) => { const m = wrap.querySelector('.combo-menu'), i = wrap.querySelector('input'); if (!m || !i) return; closeAllComboMenus(m); m.innerHTML = buildComboMenuHtml(getOptions(), i.value, fq); m.classList.add('open'); };
@@ -883,40 +821,97 @@
       });
     }
 
+    /* --- Локальный кэш прайса (0 мс старт + тихая сверка версии) --- */
+    function normalizeCatalogArray(rawList) {
+      return (rawList || []).map(it => [
+        String(it[0] || ''), String(it[1] || ''), String(it[2] || ''), String(it[3] || 'шт'),
+        Number(it[4]) || 0, Number(it[5]) || 0,
+        parsePriceNum(it[6]) || 0, parsePriceNum(it[7]) || 0, parsePriceNum(it[8]) || 0,
+        String(it[9] || '').trim()
+      ]);
+    }
+    function buildCatalogIndex(list) {
+      return list.map(it => ({
+        raw: normalizeSearch(it[0] + ' ' + it[2] + ' ' + it[1]),
+        compact: (it[0] + it[2]).toLowerCase().replace(/[^a-zа-я0-9]/g, '')
+      }));
+    }
+    function loadCatalogFromLocalCache() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || 'null');
+        if (parsed && Array.isArray(parsed.catalog) && parsed.catalog.length) {
+          CATALOG = normalizeCatalogArray(parsed.catalog);
+          CATALOG_INDEX = buildCatalogIndex(CATALOG);
+          CATALOG_VER = String(parsed.ver || '');
+          CATALOG_UPDATED_AT = String(parsed.updatedAt || '');
+          if (parsed.nextNumbers) NEXT_NUMBERS = parsed.nextNumbers;
+          document.getElementById('catalogStatus').textContent = 'Склад данных: ' + CATALOG.length + ' поз.' + (CATALOG_UPDATED_AT ? ' (' + CATALOG_UPDATED_AT + ')' : '');
+        }
+      } catch (e) {}
+    }
+    function saveCatalogToLocalCache() {
+      try {
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
+          catalog: CATALOG, ver: CATALOG_VER, updatedAt: CATALOG_UPDATED_AT, nextNumbers: NEXT_NUMBERS
+        }));
+      } catch (e) {}
+    }
+    function applyNextNumbers(nextNums) {
+      if (!nextNums) return;
+      NEXT_NUMBERS = nextNums;
+      Object.keys(TAB_STATES).forEach(t => {
+        const st = TAB_STATES[t];
+        if (!st.isSavedEdit && !st.docNumberTouched) st.docNumber = NEXT_NUMBERS[t] || defaultNumForType(t);
+      });
+      const curSt = TAB_STATES[DOC_TYPE];
+      if (curSt && !curSt.isSavedEdit && !curSt.docNumberTouched) document.getElementById('docNumber').value = curSt.docNumber;
+    }
+
     function loadCatalog(forceRefresh) {
       const badge = document.getElementById('catalogStatus');
-      badge.textContent = forceRefresh ? 'Обновляю прайс...' : 'Загрузка прайса...';
-      rn_apiGet('init', { force: forceRefresh ? '1' : '0' })
+      const hasLocal = CATALOG.length > 0;
+      if (forceRefresh) badge.textContent = 'Обновляю прайс...';
+      else if (hasLocal) badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. · сверяю...';
+      else badge.textContent = 'Загрузка прайса...';
+
+      rn_apiGet('init', { force: forceRefresh ? '1' : '0', sinceVer: forceRefresh ? '' : CATALOG_VER })
         .then(res => {
-          CATALOG = (res.catalog || []).map(it => [
-            String(it[0] || ''), String(it[1] || ''), String(it[2] || ''), String(it[3] || 'шт'),
-            Number(it[4]) || 0, Number(it[5]) || 0,
-            parsePriceNum(it[6]) || 0, parsePriceNum(it[7]) || 0, parsePriceNum(it[8]) || 0,
-            String(it[9] || '').trim()
-          ]);
-          CATALOG_INDEX = CATALOG.map(it => ({ raw: normalizeSearch(it[0] + ' ' + it[2] + ' ' + it[1]), compact: (it[0] + it[2]).toLowerCase().replace(/[^a-zа-я0-9]/g, '') }));
-          if (res.nextNumbers) {
-            NEXT_NUMBERS = res.nextNumbers;
-            Object.keys(TAB_STATES).forEach(t => { const st = TAB_STATES[t]; if (!st.isSavedEdit && !st.docNumberTouched) st.docNumber = NEXT_NUMBERS[t] || defaultNumForType(t); });
-            const curSt = TAB_STATES[DOC_TYPE];
-            if (curSt && !curSt.isSavedEdit && !curSt.docNumberTouched) document.getElementById('docNumber').value = curSt.docNumber;
+          applyNextNumbers(res.nextNumbers);
+          if (res.notModified && hasLocal) {
+            if (res.updatedAt) CATALOG_UPDATED_AT = res.updatedAt;
+            saveCatalogToLocalCache();
+            badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + CATALOG_UPDATED_AT + ')';
+            renderPreview();
+          } else {
+            CATALOG = normalizeCatalogArray(res.catalog);
+            CATALOG_INDEX = buildCatalogIndex(CATALOG);
+            CATALOG_VER = String(res.ver || '');
+            CATALOG_UPDATED_AT = String(res.updatedAt || '');
+            saveCatalogToLocalCache();
+            badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + CATALOG_UPDATED_AT + ')';
+            renderPreview();
+            if (forceRefresh) showToast('Прайс обновлён (' + CATALOG.length + ' поз.)');
           }
-          badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (' + res.updatedAt + ')';
-          renderPreview();
-          if (forceRefresh) showToast('Прайс обновлён');
-          else if (!HISTORY_LOADED_FROM_SERVER && !HISTORY_LOADING) setTimeout(() => fetchHistory(false, true), 250);
+          if (!forceRefresh && !HISTORY_LOADED_FROM_SERVER && !HISTORY_LOADING) {
+            setTimeout(() => fetchHistory(false, true), 200);
+          }
         })
-        .catch(err => { badge.textContent = 'Ошибка прайса'; showToast('Ошибка: ' + (err.message || err)); });
+        .catch(err => {
+          if (hasLocal) {
+            badge.textContent = 'Склад данных: ' + CATALOG.length + ' поз. (кэш)';
+            if (forceRefresh) showToast('Ошибка обновления: ' + (err.message || err));
+          } else {
+            badge.textContent = 'Ошибка прайса';
+            showToast('Ошибка: ' + (err.message || err));
+          }
+        });
     }
 
     function setDocType(type, initOnly) {
       if (!initOnly) saveCurrentTabState();
       DOC_TYPE = TYPE_META[type] ? type : 'sklad';
-      applyActiveTabChrome();
-      loadTabState(DOC_TYPE);
-      renderPayments();
-      renderCart();
-      renderPreview();
+      applyActiveTabChrome(); loadTabState(DOC_TYPE);
+      renderPayments(); renderCart(); renderPreview();
     }
 
     function changeOrientation(mode) {
@@ -952,8 +947,7 @@
     function bindSearch() {
       const input = document.getElementById('searchInput'), box = document.getElementById('searchResults');
       input.addEventListener('input', () => {
-        const q = normalizeSearch(input.value.trim());
-        if (!q) { box.classList.remove('open'); return; }
+        const q = normalizeSearch(input.value.trim()); if (!q) { box.classList.remove('open'); return; }
         const tokens = q.split(/\s+/).filter(Boolean), qCompact = q.replace(/[^a-zа-я0-9]/g, ''), matches = [];
         for (let i = 0; i < CATALOG_INDEX.length; i++) {
           const idx = CATALOG_INDEX[i]; let ok = true;
@@ -996,7 +990,13 @@
       if (existing) existing.qty = Math.round(Number(existing.qty) || 0) + 1;
       else {
         const techVal = String(it[9] || '').trim() || detectTech(it[1], it[2]);
-        const newRow = { code: it[0], tech: techVal, name: it[1], catNum: it[2], qty: 1, unit: normalizeUnit(it[3]), warehouse: TYPE_META[DOC_TYPE].defaultWh, boughtFrom: '', weight: Number(it[5]) || 0, priceNote: rp > 0 ? String(rp) : '' };
+        const newRow = {
+          code: it[0], tech: techVal, name: it[1], catNum: it[2], qty: 1,
+          unit: normalizeUnit(it[3]), warehouse: TYPE_META[DOC_TYPE].defaultWh,
+          boughtFrom: '', weight: Number(it[5]) || 0,
+          pShop: it[6] || 0, pDisc: it[7] || 0, pRetail: it[8] || 0,
+          priceNote: rp > 0 ? String(rp) : ''
+        };
         const nk = normalizeGroupKey(techVal);
         if (document.getElementById('groupByTech').checked && nk) {
           let at = -1;
@@ -1010,23 +1010,19 @@
     }
 
     function addCustomItem() {
-      CART.push({ code: '', tech: '', name: '', catNum: '', qty: 1, unit: 'шт', warehouse: TYPE_META[DOC_TYPE].defaultWh, boughtFrom: '', weight: 0, priceNote: '' });
+      CART.push({ code: '', tech: '', name: '', catNum: '', qty: 1, unit: 'шт', warehouse: TYPE_META[DOC_TYPE].defaultWh, boughtFrom: '', weight: 0, pShop: 0, pDisc: 0, pRetail: 0, priceNote: '' });
       renderCart(); renderPreview();
     }
-
     function copyFirstBoughtFromToAll() {
       if (!CART.length) return;
-      const val = (CART[0].boughtFrom || '').trim();
-      if (!val) { showToast('Сначала выберите магазин в позиции №1'); return; }
+      const val = (CART[0].boughtFrom || '').trim(); if (!val) { showToast('Сначала выберите магазин в позиции №1'); return; }
       CART.forEach(r => { r.boughtFrom = val; }); renderCart(); renderPreview(); showToast('«' + val + '» подставлен во все позиции');
     }
-
     function updateCartSummaryBar() {
       const el = document.getElementById('cartSummary'); if (!el) return;
       const ord = calcOrderTotal();
       el.innerHTML = 'Позиций: <strong>' + CART.length + '</strong>' + (ord.hasAny ? ' &nbsp;|&nbsp; Сумма: <strong>' + fmtMoney(ord.total) + ' ₸</strong>' : '');
     }
-
     function updateRow(idx, field, val) {
       if (!CART[idx]) return;
       if (field === 'qty') CART[idx].qty = Math.round(parseFloat(val) || 0);
@@ -1040,7 +1036,6 @@
       }
       renderPreview();
     }
-
     function normalizePriceField(idx, el) {
       if (!CART[idx]) return;
       const clean = normalizePriceInput(el.value); if (clean !== String(el.value)) el.value = clean;
@@ -1049,7 +1044,6 @@
       if (sumEl) { const ls = calcLineSum(CART[idx]); sumEl.textContent = ls !== null ? fmtMoney(ls) + ' ₸' : '—'; }
       updateCartSummaryBar(); renderPreview();
     }
-
     function removeRow(idx) { CART.splice(idx, 1); renderCart(); renderPreview(); }
 
     function renderCart() {
@@ -1080,10 +1074,7 @@
       }).join('');
     }
 
-    function formatRuDate(iso) {
-      if (!iso) return ''; const p = iso.split('-');
-      return p.length !== 3 ? iso : `${String(parseInt(p[2], 10)).padStart(2, '0')} ${RU_MONTHS[parseInt(p[1], 10) - 1] || ''} ${p[0]} года`;
-    }
+    function formatRuDate(iso) { if (!iso) return ''; const p = iso.split('-'); return p.length !== 3 ? iso : `${String(parseInt(p[2], 10)).padStart(2, '0')} ${RU_MONTHS[parseInt(p[1], 10) - 1] || ''} ${p[0]} года`; }
     function calcTotalWeight() { return CART.reduce((s, r) => s + (Number(r.weight) || 0) * (Number(r.qty) || 0), 0); }
     function calcQtyBreakdown() {
       let pcs = 0, sets = 0;
@@ -1117,18 +1108,12 @@
       if (DOC_TYPE === 'temp' && !/^вр-/i.test(cleanNum)) cleanNum = 'ВР-' + cleanNum;
       const dateStr = formatRuDate(document.getElementById('docDate').value);
       const dateShort = (document.getElementById('docDate').value || '').split('-').reverse().join('.');
-      const buyer = document.getElementById('buyer').value.trim();
-      const buyerPhone = document.getElementById('buyerPhone').value.trim();
+      const buyer = document.getElementById('buyer').value.trim(), buyerPhone = document.getElementById('buyerPhone').value.trim();
       const buyerDisplay = [buyer, buyerPhone].filter(Boolean).join(' · ');
-      const manager = document.getElementById('manager').value.trim();
-      const accountRef = document.getElementById('accountRef').value.trim();
-      const ord = calcOrderTotal();
-      const payInfo = buildPayPrintHtml(PAYMENTS, ord);
-
+      const manager = document.getElementById('manager').value.trim(), accountRef = document.getElementById('accountRef').value.trim();
+      const ord = calcOrderTotal(), payInfo = buildPayPrintHtml(PAYMENTS, ord);
       const showBoughtFrom = DOC_TYPE === 'sklad2' && document.getElementById('showBoughtFrom').checked;
-      const showPrice = document.getElementById('showPriceCol').checked;
-      const groupTech = document.getElementById('groupByTech').checked;
-      const showLabel = document.getElementById('showLabel').checked;
+      const showPrice = document.getElementById('showPriceCol').checked, groupTech = document.getElementById('groupByTech').checked, showLabel = document.getElementById('showLabel').checked;
 
       const displayRows = getGroupedRows(CART, groupTech);
       const techSpan = groupTech ? calcVerticalSpans(displayRows, r => normalizeGroupKey(r.tech)) : new Array(displayRows.length).fill(1);
@@ -1151,16 +1136,12 @@
         </tr>`;
       }).join('') : `<tr><td colspan="${colCount}" class="td-center" style="padding:10mm;color:#64748b;">Добавьте товары слева</td></tr>`;
 
-      const tfootHtml = (showPrice && displayRows.length)
-        ? `<tfoot><tr><td colspan="${colCount - 1}" class="td-right total-lbl">Общая сумма заказа:</td><td class="td-right total-val">${ord.hasAny ? esc(fmtMoney(ord.total)) + ' ₸' : '—'}</td></tr></tfoot>` : '';
-
+      const tfootHtml = (showPrice && displayRows.length) ? `<tfoot><tr><td colspan="${colCount - 1}" class="td-right total-lbl">Общая сумма заказа:</td><td class="td-right total-val">${ord.hasAny ? esc(fmtMoney(ord.total)) + ' ₸' : '—'}</td></tr></tfoot>` : '';
       const qtyText = calcQtyBreakdown(), totalWeight = calcTotalWeight();
       const lblRecipient = document.getElementById('labelRecipient').value.trim() || buyer || '—';
       const lblPhone = document.getElementById('labelPhone').value.trim() || buyerPhone || '';
       const lblAddress = document.getElementById('labelAddress').value.trim() || 'Укажите адрес доставки / самовывоз';
-      const lblCarrier = document.getElementById('labelCarrier').value.trim();
-      const lblPlaces = document.getElementById('labelPlaces').value.trim() || '1';
-      const lblNote = document.getElementById('labelNote').value.trim();
+      const lblCarrier = document.getElementById('labelCarrier').value.trim(), lblPlaces = document.getElementById('labelPlaces').value.trim() || '1', lblNote = document.getElementById('labelNote').value.trim();
 
       const labelHtml = showLabel ? `<div class="tear-wrap">
         <div class="cut-line">✂ ЛИНИЯ ОТРЫВА — НАКЛЕЙКА НА КОРОБКУ / ПОСЫЛКУ</div>
@@ -1243,6 +1224,7 @@
           warehouse: r.warehouse || TYPE_META[DOC_TYPE].defaultWh,
           boughtFrom: String(r.boughtFrom || '').trim(),
           weight: Number(r.weight) || 0,
+          pShop: Number(r.pShop) || 0, pDisc: Number(r.pDisc) || 0, pRetail: Number(r.pRetail) || 0,
           priceNote: normalizePriceInput(r.priceNote),
           lineSum: calcLineSum(r)
         }))
@@ -1254,7 +1236,7 @@
       if (IS_SAVING[targetType]) return;
       IS_SAVING[targetType] = true;
       const targetState = TAB_STATES[targetType];
-      if (!isSilent) showToast('Сохраняю в «Архив накладных» и «Оплаты»...');
+      if (!isSilent) showToast('Сохраняю в «Архив накладных»...');
 
       rn_apiPost('save', { payload: payload })
         .then(res => {
@@ -1266,18 +1248,14 @@
           }
           DOC_JSON_CACHE[res.docUid] = JSON.stringify(Object.assign({}, payload, { docUid: res.docUid, docNumber: res.docNumber }));
           if (res.historyItem) upsertLocalHistoryItem(res.historyItem);
-          if (res.nextNumbers) {
-            NEXT_NUMBERS = res.nextNumbers;
-            Object.keys(TAB_STATES).forEach(t => { const st = TAB_STATES[t]; if (!st.isSavedEdit && !st.docNumberTouched) st.docNumber = NEXT_NUMBERS[t] || defaultNumForType(t); });
-          }
+          if (res.nextNumbers) { applyNextNumbers(res.nextNumbers); saveCatalogToLocalCache(); }
           if (DOC_TYPE === targetType && TAB_STATES[targetType] === targetState) {
             DOC_UID = targetState.docUid; IS_SAVED_EDIT = true;
             document.getElementById('docNumber').value = targetState.docNumber;
             document.getElementById('editModeHint').textContent = targetState.editModeHint;
             renderPreview();
           } else if (!TAB_STATES[DOC_TYPE].isSavedEdit && !TAB_STATES[DOC_TYPE].docNumberTouched) {
-            document.getElementById('docNumber').value = TAB_STATES[DOC_TYPE].docNumber;
-            renderPreview();
+            document.getElementById('docNumber').value = TAB_STATES[DOC_TYPE].docNumber; renderPreview();
           }
           showToast('Сохранено [' + TYPE_META[targetType].label + '] №' + res.docNumber);
         })
@@ -1291,33 +1269,21 @@
       loadTabState(DOC_TYPE); renderPayments(); renderCart(); renderPreview(); showToast('Создана новая накладная');
     }
 
-    /* --- Архив (каждая оплата отдельной строкой) --- */
+    /* --- Архив --- */
     function decorateHistoryItem(h) {
       if (h.orderTotal !== null && h.orderTotal !== undefined && h.orderTotal !== '' && !isNaN(Number(h.orderTotal))) h.orderTotal = Math.round(Number(h.orderTotal));
       else h.orderTotal = null;
-
-      if (!Array.isArray(h.payments) || !h.payments.length) {
-        h.payments = splitLegacyPayments(h.paymentMethod || '', h.factPaymentDate || '');
-      } else {
-        h.payments = getFilledPayments(h.payments);
-      }
-
+      if (!Array.isArray(h.payments) || !h.payments.length) h.payments = splitLegacyPayments(h.paymentMethod || '', h.factPaymentDate || '');
+      else h.payments = getFilledPayments(h.payments);
       const paid = calcPaidTotal(h.payments);
       h.paidTotal = paid.hasAny ? paid.total : ((h.paidTotal !== null && h.paidTotal !== undefined && !isNaN(Number(h.paidTotal))) ? Math.round(Number(h.paidTotal)) : null);
       h.remaining = (h.paidTotal !== null && h.orderTotal !== null) ? (h.orderTotal - h.paidTotal) : null;
 
-      const dateRev = h.docDate ? String(h.docDate).split('-').reverse().join('.') : '';
-      const pTok = [];
-      h.payments.forEach(p => {
-        if (p.method) pTok.push(p.method);
-        if (p.amount) pTok.push(p.amount);
-        if (p.factDate) { pTok.push(p.factDate); pTok.push(fmtShortDate(p.factDate)); }
-      });
-
+      const dateRev = h.docDate ? String(h.docDate).split('-').reverse().join('.') : '', pTok = [];
+      h.payments.forEach(p => { if (p.method) pTok.push(p.method); if (p.amount) pTok.push(p.amount); if (p.factDate) { pTok.push(p.factDate); pTok.push(fmtShortDate(p.factDate)); } });
       h._search = normalizeSearch([h.typeLabel, h.docNumber, h.docDate, dateRev, h.buyer, h.recipient, h.phone, h.address, h.manager, h.accountRef, h.suppliers, h.products, pTok.join(' ')].join(' '));
       return h;
     }
-
     function loadHistoryFromLocalCache() {
       try {
         const parsed = JSON.parse(localStorage.getItem(HISTORY_CACHE_KEY) || 'null');
@@ -1328,25 +1294,19 @@
         }
       } catch (e) {}
     }
-
     function saveHistoryToLocalCache() {
       try {
         const compact = HISTORY_ALL.map(h => { const c = Object.assign({}, h); delete c._search; return c; });
         localStorage.setItem(HISTORY_CACHE_KEY, JSON.stringify({ items: compact, totalRows: HISTORY_TOTAL_ROWS, updatedAt: HISTORY_UPDATED_AT }));
       } catch (e) {}
     }
-
     function upsertLocalHistoryItem(rawItem) {
-      const item = decorateHistoryItem(Object.assign({}, rawItem));
-      let replaced = false;
-      if (item.uid) {
-        for (let i = 0; i < HISTORY_ALL.length; i++) { if (HISTORY_ALL[i].uid === item.uid) { HISTORY_ALL[i] = item; replaced = true; break; } }
-      }
+      const item = decorateHistoryItem(Object.assign({}, rawItem)); let replaced = false;
+      if (item.uid) { for (let i = 0; i < HISTORY_ALL.length; i++) { if (HISTORY_ALL[i].uid === item.uid) { HISTORY_ALL[i] = item; replaced = true; break; } } }
       if (!replaced) { HISTORY_ALL.unshift(item); HISTORY_TOTAL_ROWS = Math.max(HISTORY_TOTAL_ROWS + 1, HISTORY_ALL.length); }
       saveHistoryToLocalCache();
       if (document.getElementById('historyModal').classList.contains('open')) renderHistoryList();
     }
-
     function bindHistoryEvents() {
       document.getElementById('historyBody').addEventListener('click', e => {
         if (e.target.closest('[data-hist-more]')) { HISTORY_VISIBLE_LIMIT += HISTORY_PAGE_SIZE; renderHistoryList(); return; }
@@ -1354,12 +1314,9 @@
         openDocFromHistory(btn.dataset.uid || '', btn.dataset.row || '', btn.dataset.histAct === 'copy', btn);
       });
     }
-
     function setHistoryStatus(t) { const el = document.getElementById('historyStatus'); if (el) el.textContent = t || ''; }
-
     function openHistory() {
-      document.getElementById('historyModal').classList.add('open');
-      HISTORY_VISIBLE_LIMIT = HISTORY_PAGE_SIZE;
+      document.getElementById('historyModal').classList.add('open'); HISTORY_VISIBLE_LIMIT = HISTORY_PAGE_SIZE;
       if (HISTORY_ALL.length) {
         renderHistoryList();
         if (!HISTORY_LOADED_FROM_SERVER && !HISTORY_LOADING) fetchHistory(false, true);
@@ -1369,20 +1326,16 @@
         fetchHistory(false, false);
       }
     }
-
     function fetchHistory(forceRefresh, silent) {
-      if (HISTORY_LOADING) return;
-      HISTORY_LOADING = true;
+      if (HISTORY_LOADING) return; HISTORY_LOADING = true;
       const btn = document.getElementById('histRefreshBtn'); if (btn) btn.disabled = true;
       if (!silent || HISTORY_ALL.length) setHistoryStatus(forceRefresh ? 'Обновляю...' : 'Синхронизация...');
       rn_apiGet('history', { filter: 'all', force: forceRefresh ? '1' : '0' })
         .then(res => {
           HISTORY_LOADING = false; HISTORY_LOADED_FROM_SERVER = true; if (btn) btn.disabled = false;
           HISTORY_ALL = (res.items || []).map(decorateHistoryItem);
-          HISTORY_TOTAL_ROWS = Number(res.totalRows || HISTORY_ALL.length);
-          HISTORY_UPDATED_AT = res.updatedAt || '';
-          saveHistoryToLocalCache();
-          setHistoryStatus(HISTORY_UPDATED_AT ? ('Обновлено: ' + HISTORY_UPDATED_AT) : '');
+          HISTORY_TOTAL_ROWS = Number(res.totalRows || HISTORY_ALL.length); HISTORY_UPDATED_AT = res.updatedAt || '';
+          saveHistoryToLocalCache(); setHistoryStatus(HISTORY_UPDATED_AT ? ('Обновлено: ' + HISTORY_UPDATED_AT) : '');
           if (document.getElementById('historyModal').classList.contains('open')) renderHistoryList();
           if (forceRefresh) showToast('Архив обновлён (' + HISTORY_ALL.length + ' записей)');
         })
@@ -1393,61 +1346,41 @@
           } else if (!silent) showToast('Не удалось обновить архив: ' + (err.message || err));
         });
     }
-
     function setHistoryFilter(filter) {
       HISTORY_FILTER = filter; HISTORY_VISIBLE_LIMIT = HISTORY_PAGE_SIZE;
       document.querySelectorAll('.hist-chip').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
       renderHistoryList();
     }
-
     function onHistorySearchInput() {
       document.getElementById('histClearBtn').classList.toggle('visible', !!document.getElementById('histSearch').value);
       HISTORY_VISIBLE_LIMIT = HISTORY_PAGE_SIZE; renderHistoryList();
     }
-
     function clearHistorySearch() {
       const inp = document.getElementById('histSearch'); inp.value = '';
       document.getElementById('histClearBtn').classList.remove('visible');
       HISTORY_VISIBLE_LIMIT = HISTORY_PAGE_SIZE; renderHistoryList(); inp.focus();
     }
-
     function highlightTokens(text, tokens) {
-      const plain = String(text == null ? '' : text);
-      if (!plain || !tokens.length) return esc(plain);
-      const lower = normalizeSearch(plain);
-      if (lower.length !== plain.length) return esc(plain);
+      const plain = String(text == null ? '' : text); if (!plain || !tokens.length) return esc(plain);
+      const lower = normalizeSearch(plain); if (lower.length !== plain.length) return esc(plain);
       const ranges = [];
-      for (let t = 0; t < tokens.length; t++) {
-        const tok = tokens[t]; if (!tok) continue; let pos = 0;
-        while ((pos = lower.indexOf(tok, pos)) !== -1) { ranges.push([pos, pos + tok.length]); pos += tok.length; }
-      }
+      for (let t = 0; t < tokens.length; t++) { const tok = tokens[t]; if (!tok) continue; let pos = 0; while ((pos = lower.indexOf(tok, pos)) !== -1) { ranges.push([pos, pos + tok.length]); pos += tok.length; } }
       if (!ranges.length) return esc(plain);
       ranges.sort((a, b) => a[0] - b[0]);
       const merged = [ranges[0]];
-      for (let i = 1; i < ranges.length; i++) {
-        const prev = merged[merged.length - 1];
-        if (ranges[i][0] <= prev[1]) prev[1] = Math.max(prev[1], ranges[i][1]); else merged.push(ranges[i]);
-      }
+      for (let i = 1; i < ranges.length; i++) { const prev = merged[merged.length - 1]; if (ranges[i][0] <= prev[1]) prev[1] = Math.max(prev[1], ranges[i][1]); else merged.push(ranges[i]); }
       let out = '', cursor = 0;
-      for (let i = 0; i < merged.length; i++) {
-        out += esc(plain.slice(cursor, merged[i][0])) + '<mark class="hl">' + esc(plain.slice(merged[i][0], merged[i][1])) + '</mark>';
-        cursor = merged[i][1];
-      }
+      for (let i = 0; i < merged.length; i++) { out += esc(plain.slice(cursor, merged[i][0])) + '<mark class="hl">' + esc(plain.slice(merged[i][0], merged[i][1])) + '</mark>'; cursor = merged[i][1]; }
       return out + esc(plain.slice(cursor));
     }
-
     function formatHistoryPaymentsHtml(h, tokens) {
-      const list = Array.isArray(h.payments) ? h.payments : [];
-      if (!list.length) return '';
+      const list = Array.isArray(h.payments) ? h.payments : []; if (!list.length) return '';
       const linesHtml = list.map(p => {
         const mHtml = `<span class="pm">${highlightTokens(p.method || 'Оплата', tokens)}</span>`;
-        const aHtml = p.amount
-          ? `<span class="pa">${highlightTokens(fmtMoney(p.amount) + ' ₸', tokens)}</span>`
-          : `<span class="pa-empty">сумма не указана</span>`;
+        const aHtml = p.amount ? `<span class="pa">${highlightTokens(fmtMoney(p.amount) + ' ₸', tokens)}</span>` : `<span class="pa-empty">сумма не указана</span>`;
         const dHtml = p.factDate ? `<span class="pd">${highlightTokens(fmtShortDate(p.factDate), tokens)}</span>` : '';
         return `<div class="hist-pay-line"><span>${mHtml} — ${aHtml}</span>${dHtml}</div>`;
       }).join('');
-
       const totalsParts = [];
       if (typeof h.orderTotal === 'number') totalsParts.push(`<span>Сумма заказа: <strong>${esc(fmtMoney(h.orderTotal))} ₸</strong></span>`);
       if (typeof h.paidTotal === 'number') totalsParts.push(`<span>Оплачено: <strong>${esc(fmtMoney(h.paidTotal))} ₸</strong></span>`);
@@ -1458,10 +1391,8 @@
       }
       return `<div class="hist-row-pay">${linesHtml}${totalsParts.length ? `<div class="hist-pay-totals">${totalsParts.join('')}</div>` : ''}</div>`;
     }
-
     function formatProductsPreview(productsStr, tokens) {
-      if (!productsStr) return '';
-      const parts = productsStr.split('; ').filter(Boolean); if (!parts.length) return '';
+      if (!productsStr) return ''; const parts = productsStr.split('; ').filter(Boolean); if (!parts.length) return '';
       if (tokens.length) {
         const matched = [], rest = [];
         for (let i = 0; i < parts.length; i++) { if (tokens.some(t => normalizeSearch(parts[i]).indexOf(t) !== -1)) matched.push(parts[i]); else rest.push(parts[i]); }
@@ -1471,18 +1402,14 @@
       const shown = parts.slice(0, 3), extra = parts.length - shown.length;
       return esc(shown.join(' · ')) + (extra > 0 ? ` <span style="color:#64748b;">(+ещё ${extra})</span>` : '');
     }
-
     function renderHistoryList() {
       const body = document.getElementById('historyBody'), countEl = document.getElementById('historyCountLabel');
       const wantLabel = HISTORY_FILTER !== 'all' && TYPE_META[HISTORY_FILTER] ? TYPE_META[HISTORY_FILTER].label : null;
-      const qRaw = normalizeSearch(document.getElementById('histSearch').value.trim());
-      const tokens = qRaw ? qRaw.split(/\s+/).filter(Boolean) : [];
+      const qRaw = normalizeSearch(document.getElementById('histSearch').value.trim()), tokens = qRaw ? qRaw.split(/\s+/).filter(Boolean) : [];
       const filtered = [];
       for (let i = 0; i < HISTORY_ALL.length; i++) {
-        const h = HISTORY_ALL[i];
-        if (wantLabel && h.typeLabel !== wantLabel) continue;
-        if (tokens.length && !tokens.every(t => h._search.indexOf(t) !== -1)) continue;
-        filtered.push(h);
+        const h = HISTORY_ALL[i]; if (wantLabel && h.typeLabel !== wantLabel) continue;
+        if (tokens.length && !tokens.every(t => h._search.indexOf(t) !== -1)) continue; filtered.push(h);
       }
       if (countEl) countEl.textContent = (tokens.length || wantLabel)
         ? `Найдено: ${filtered.length} из ${HISTORY_ALL.length}`
@@ -1491,8 +1418,7 @@
       const slice = filtered.slice(0, HISTORY_VISIBLE_LIMIT);
       let html = slice.map(h => {
         const totalStr = typeof h.orderTotal === 'number' ? ' · Заказ: <strong>' + esc(fmtMoney(h.orderTotal)) + ' ₸</strong>' : '';
-        const payHtml = formatHistoryPaymentsHtml(h, tokens);
-        const prodHtml = formatProductsPreview(h.products, tokens);
+        const payHtml = formatHistoryPaymentsHtml(h, tokens), prodHtml = formatProductsPreview(h.products, tokens);
         const titleText = `[${h.typeLabel}] №${h.docNumber} — ${h.buyer || h.recipient || 'Без клиента'}`;
         return `<div class="hist-row">
           <div class="hist-row-info">
@@ -1511,57 +1437,49 @@
     }
 
     function applyRestoredJson(jsonStr, uidFallback, metaItem, asCopy) {
-      saveCurrentTabState();
-      const p = JSON.parse(jsonStr);
+      saveCurrentTabState(); const p = JSON.parse(jsonStr);
       const targetType = TYPE_META[p.docType] ? p.docType : 'sklad';
       const st = makeEmptyTabState(targetType, p.manager || '');
-      if (asCopy) {
-        st.docNumber = NEXT_NUMBERS[targetType] || defaultNumForType(targetType);
-        st.docDate = new Date().toISOString().slice(0, 10);
-        st.payments = [makeEmptyPayment()];
-        st.editModeHint = 'Копия (не сохранена)';
-      } else {
+      if (asCopy) { st.docNumber = NEXT_NUMBERS[targetType] || defaultNumForType(targetType); st.docDate = new Date().toISOString().slice(0, 10); st.payments = [makeEmptyPayment()]; st.editModeHint = 'Копия (не сохранена)'; }
+      else {
         st.docUid = p.docUid || uidFallback; st.isSavedEdit = true; st.docNumberTouched = true;
         st.docNumber = p.docNumber || ''; st.docDate = p.docDate || new Date().toISOString().slice(0, 10);
-        let restoredPays = [];
-        if (Array.isArray(p.payments) && p.payments.length) restoredPays = getFilledPayments(p.payments);
-        else if (metaItem && Array.isArray(metaItem.payments) && metaItem.payments.length) restoredPays = getFilledPayments(metaItem.payments);
-        else restoredPays = splitLegacyPayments(p.paymentMethod || '', p.factPaymentDate || '');
-        st.payments = restoredPays.length ? restoredPays : [makeEmptyPayment()];
+        let rp = [];
+        if (Array.isArray(p.payments) && p.payments.length) rp = getFilledPayments(p.payments);
+        else if (metaItem && Array.isArray(metaItem.payments) && metaItem.payments.length) rp = getFilledPayments(metaItem.payments);
+        else rp = splitLegacyPayments(p.paymentMethod || '', p.factPaymentDate || '');
+        st.payments = rp.length ? rp : [makeEmptyPayment()];
         st.editModeHint = 'Редактирование (' + (p.docNumber || '') + ')';
       }
       st.buyer = p.buyer || ''; st.buyerPhone = p.buyerPhone || ''; st.manager = p.manager || ''; st.accountRef = p.accountRef || '';
       st.showBoughtFrom = !!p.showBoughtFrom; st.labelRecipient = p.labelRecipient || ''; st.labelPhone = p.labelPhone || '';
       st.labelAddress = p.labelAddress || ''; st.labelCarrier = p.labelCarrier || ''; st.labelPlaces = p.labelPlaces || '1'; st.labelNote = p.labelNote || '';
-      st.showPriceCol = p.showPrice === undefined ? true : !!p.showPrice;
-      st.groupByTech = p.groupByTech === undefined ? true : !!p.groupByTech;
-      st.showLabel = p.showLabel !== false;
+      st.showPriceCol = p.showPrice === undefined ? true : !!p.showPrice; st.groupByTech = p.groupByTech === undefined ? true : !!p.groupByTech; st.showLabel = p.showLabel !== false;
       st.cart = (p.items || []).map(x => {
+        const cn = String(x.code || '').replace(/\s+/g, '').toLowerCase();
+        const cm = cn ? CATALOG.find(c => String(c[0] || '').replace(/\s+/g, '').toLowerCase() === cn) : null;
         let tv = String(x.tech || '').trim();
-        if (!tv) {
-          const cn = String(x.code || '').replace(/\s+/g, '').toLowerCase();
-          const cm = cn ? CATALOG.find(c => String(c[0] || '').replace(/\s+/g, '').toLowerCase() === cn) : null;
-          tv = (cm && cm[9]) ? String(cm[9]).trim() : detectTech(x.name, x.catNum);
-        }
+        if (!tv) tv = (cm && cm[9]) ? String(cm[9]).trim() : detectTech(x.name, x.catNum);
         return Object.assign({}, x, {
           tech: tv, qty: Math.round(Number(x.qty) || 0), unit: normalizeUnit(x.unit),
           warehouse: x.warehouse || TYPE_META[targetType].defaultWh,
           boughtFrom: x.boughtFrom !== undefined ? x.boughtFrom : (p.docType === 'sklad2' && p.boughtFrom ? p.boughtFrom : ''),
+          pShop: Number(x.pShop) || (cm ? cm[6] : 0),
+          pDisc: Number(x.pDisc) || (cm ? cm[7] : 0),
+          pRetail: Number(x.pRetail) || (cm ? cm[8] : 0),
           priceNote: normalizePriceInput(x.priceNote)
         });
       });
       if (st.groupByTech) st.cart = getGroupedRows(st.cart, true);
-      TAB_STATES[targetType] = st; DOC_TYPE = targetType;
-      applyActiveTabChrome(); loadTabState(DOC_TYPE); closeModal('historyModal');
-      renderPayments(); renderCart(); renderPreview();
+      TAB_STATES[targetType] = st; DOC_TYPE = targetType; applyActiveTabChrome(); loadTabState(DOC_TYPE);
+      closeModal('historyModal'); renderPayments(); renderCart(); renderPreview();
       showToast(asCopy ? 'Скопировано как новая накладная' : 'Накладная загружена');
     }
 
     function openDocFromHistory(uid, rowNum, asCopy, btnEl) {
       const metaItem = HISTORY_ALL.find(x => uid && x.uid === uid) || null;
       if (uid && DOC_JSON_CACHE[uid]) { try { applyRestoredJson(DOC_JSON_CACHE[uid], uid, metaItem, asCopy); } catch (e) { showToast('Ошибка чтения записи'); } return; }
-      const oldText = btnEl ? btnEl.textContent : '';
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Загрузка...'; }
+      const oldText = btnEl ? btnEl.textContent : ''; if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Загрузка...'; }
       rn_apiGet('doc', { uid: uid || '', row: rowNum || '' })
         .then(res => { if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldText; } if (uid) DOC_JSON_CACHE[uid] = res.json; applyRestoredJson(res.json, res.uid || uid, metaItem, asCopy); })
         .catch(err => { if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldText; } showToast('Не удалось открыть запись: ' + (err.message || err)); });
@@ -1569,23 +1487,13 @@
 
     function loadSettings() { try { return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(localStorage.getItem('rn_settings') || '{}')); } catch (e) { return Object.assign({}, DEFAULT_SETTINGS); } }
     function openSettings() {
-      document.getElementById('setSupplier').value = SETTINGS.supplier || '';
-      document.getElementById('setSenderPhone').value = SETTINGS.senderPhone || '';
-      document.getElementById('setSenderAddress').value = SETTINGS.senderAddress || '';
-      document.getElementById('setManagers').value = SETTINGS.managers || '';
-      document.getElementById('setSubWarehouses').value = SETTINGS.subWarehouses || '';
-      document.getElementById('settingsModal').classList.add('open');
+      document.getElementById('setSupplier').value = SETTINGS.supplier || ''; document.getElementById('setSenderPhone').value = SETTINGS.senderPhone || '';
+      document.getElementById('setSenderAddress').value = SETTINGS.senderAddress || ''; document.getElementById('setManagers').value = SETTINGS.managers || '';
+      document.getElementById('setSubWarehouses').value = SETTINGS.subWarehouses || ''; document.getElementById('settingsModal').classList.add('open');
     }
     function saveSettings() {
-      SETTINGS = {
-        supplier: document.getElementById('setSupplier').value.trim(),
-        senderPhone: document.getElementById('setSenderPhone').value.trim(),
-        senderAddress: document.getElementById('setSenderAddress').value.trim(),
-        managers: document.getElementById('setManagers').value.trim(),
-        subWarehouses: document.getElementById('setSubWarehouses').value.trim()
-      };
-      localStorage.setItem('rn_settings', JSON.stringify(SETTINGS));
-      closeModal('settingsModal'); renderPreview(); showToast('Настройки сохранены');
+      SETTINGS = { supplier: document.getElementById('setSupplier').value.trim(), senderPhone: document.getElementById('setSenderPhone').value.trim(), senderAddress: document.getElementById('setSenderAddress').value.trim(), managers: document.getElementById('setManagers').value.trim(), subWarehouses: document.getElementById('setSubWarehouses').value.trim() };
+      localStorage.setItem('rn_settings', JSON.stringify(SETTINGS)); closeModal('settingsModal'); renderPreview(); showToast('Настройки сохранены');
     }
     function saveLastManager() { localStorage.setItem('rn_last_manager', document.getElementById('manager').value); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
